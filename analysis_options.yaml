@@ -1,0 +1,11 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - specs/**
+    - build/**
+    - android/**
+    - "**/*.g.dart"
+  errors:
+    experimental_member_use: ignore
+    unnecessary_underscores: ignore
