@@ -6,6 +6,7 @@
     android:targetCellHeight="2"
     android:resizeMode="horizontal|vertical"
     android:updatePeriodMillis="0"
+    android:previewImage="@drawable/w_preview_since"
     android:initialLayout="@layout/w_small"
     android:description="@string/widget_since_desc"
     android:configure="com.grs.lachesis.widgets.WidgetSettingsActivity"
