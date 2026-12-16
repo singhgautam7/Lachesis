@@ -148,13 +148,14 @@ Future<TrackerSummary> loadSummary(Isar isar, Tracker t, List<Field> fields, Uni
         return TrackerSummary(trackerId: id, kind: t.kind, label: pf.label, entryCount: total, lastDay: lastDay);
       }
       final (big, unit) = valueParts(pf, withValue.first.value(pf.fieldNo)!, sys);
-      String? change, lastText;
+      // For the reminder notification: the newest value, as you are about to add the next one.
+      final lastOn = formatDay(withValue.first.day, year: false);
+      final lastText = 'last $big${unit == null ? '' : ' $unit'} on $lastOn';
+      String? change;
       if (withValue.length > 1 && numeric && pf.type != FieldType.rating) {
         final cur = withValue[0], prev = withValue[1];
         final d = toShown(pf, cur.value(pf.fieldNo)!.num!, sys) - toShown(pf, prev.value(pf.fieldNo)!.num!, sys);
         change = '${formatDelta(pf, d)} since ${formatDay(prev.day, year: false)}';
-        final (pv, pu) = valueParts(pf, prev.value(pf.fieldNo)!, sys);
-        lastText = 'last $pv${pu == null ? '' : ' $pu'} on ${formatDay(prev.day, year: false)}';
       }
       final spark = numeric
           ? [for (final e in withValue.take(30).toList().reversed) toShown(pf, e.value(pf.fieldNo)!.num!, sys)]
@@ -165,7 +166,7 @@ Future<TrackerSummary> loadSummary(Isar isar, Tracker t, List<Field> fields, Uni
         bigValue: big,
         unit: unit,
         label: pf.label,
-        subText: change ?? lastText,
+        subText: change ?? 'Last on $lastOn',
         change: change,
         lastText: lastText,
         lastDay: withValue.first.day,

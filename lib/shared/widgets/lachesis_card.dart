@@ -156,9 +156,7 @@ class LachesisRow extends StatelessWidget {
     if (onTap == null && onLongPress == null) return content;
     return Semantics(
       button: true,
-      label: subtitle == null ? title : '$title, $subtitle',
-      excludeSemantics: true,
-      onTap: onTap,
+      container: true,
       child: InkWell(onTap: onTap, onLongPress: onLongPress, child: content),
     );
   }

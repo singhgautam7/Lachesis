@@ -125,7 +125,7 @@ class CounterView extends ConsumerWidget {
             AppIconButton(icon: Icons.edit_note_rounded, glyphSize: 26, size: 64, semanticLabel: 'Log with a note', onPressed: () => context.push('/tracker/$id/log')),
           ]),
         ]),
-        if (streak != null) StatsRow([('Streak', '${streak.current} days'), ('Best', '${streak.best} days'), ('Average', avg.toStringAsFixed(1))]),
+        if (streak != null) StatsRow([('Streak', countText(streak.current, 'day')), ('Best', countText(streak.best, 'day')), ('Average', avg.toStringAsFixed(1))]),
         sec('Last 30 days', MiniBars(values: st.trend, limit: target, isGoal: !isLimit, current: 29, first: '30 days ago', last: 'Today'), action: 'Avg ${avg.toStringAsFixed(1)}'),
         if (st.totals.isNotEmpty) sec('By hour', MiniBars(values: st.hours, first: '12 am', last: '11 pm')),
       ],

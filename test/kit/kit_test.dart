@@ -54,6 +54,20 @@ void main() {
     expect(c.read(motionLevelProvider), MotionLevel.off);
   });
 
+  testWidgets('a row reads its title once, and its trailing value', (WidgetTester t) async {
+    final SemanticsHandle handle = t.ensureSemantics();
+    await t.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: LachesisRow(title: 'Weight', subtitle: 'Today', trailing: const Text('72.6 kg'), onTap: () {}),
+        ),
+      ),
+    );
+    expect(t.getSemantics(find.byType(LachesisRow)).label, 'Weight\nToday\n72.6 kg');
+    handle.dispose();
+  });
+
   testWidgets('MotionHost follows disableAnimations', (WidgetTester t) async {
     late MotionLevel seen;
     await t.pumpWidget(

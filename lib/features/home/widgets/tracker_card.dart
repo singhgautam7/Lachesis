@@ -50,7 +50,6 @@ class TrackerCard extends ConsumerWidget {
       padding: const EdgeInsets.all(14),
       onTap: () => context.push('/tracker/${tracker.id}'),
       onLongPress: onLongPress,
-      semanticLabel: locked ? '${tracker.name}, locked' : tracker.name,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
@@ -134,7 +133,7 @@ class TrackerCard extends ConsumerWidget {
       SizedBox(
         height: 16,
         child: Text(
-          s.subText ?? s.change ?? s.lastText ?? '',
+          s.subText ?? s.change ?? '',
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: LachesisType.small.copyWith(color: scheme.onSurfaceVariant, fontFeatures: _tabular),

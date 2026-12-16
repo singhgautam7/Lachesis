@@ -152,6 +152,7 @@ class AppButton extends StatelessWidget {
     // A minimum height, not Kuber's fixed one: at the largest font scale a
     // 40dp button's label would be clipped.
     return Semantics(
+      container: true,
       button: true,
       enabled: !disabled,
       label: isLoading ? '$label, loading' : null,

@@ -69,8 +69,8 @@ class MomentView extends ConsumerWidget {
             ),
           if (ps != null)
             StatsRow([
-              ('Average gap', '${ps.mean.round()} days'),
-              ('Shortest', '${ps.shortest} days'),
+              ('Average gap', countText(ps.mean.round(), 'day')),
+              ('Shortest', countText(ps.shortest, 'day')),
               ('This year', '${distinct.where((x) => x ~/ 10000 == today ~/ 10000).length}'),
             ]),
           if (ps != null && ps.gaps.length > 1) sec('Gaps between ${name.toLowerCase()}', MiniBars(values: ps.gaps, first: '${ps.gaps.first} d', last: '${ps.gaps.last} d')),

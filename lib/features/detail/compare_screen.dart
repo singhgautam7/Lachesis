@@ -121,7 +121,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
             const SizedBox(height: LachesisSpace.md),
             DefaultTextStyle(
               style: LachesisType.bodySmall.copyWith(color: c.onSurfaceVariant, fontFeatures: tabular),
-              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(val(a)), Text('${daysBetweenDays(da, db).abs()} days'), Text(val(b))]),
+              child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(val(a)), Text(countText(daysBetweenDays(da, db).abs(), 'day')), Text(val(b))]),
             ),
           ],
         );

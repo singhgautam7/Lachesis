@@ -76,7 +76,7 @@ class _MilestoneViewState extends ConsumerState<MilestoneView> {
         if (next.isNotEmpty)
           sec(
             'Coming up',
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               for (final (i, a) in next.indexed) ...[
                 if (i > 0) const SizedBox(width: LachesisSpace.sm),
                 Expanded(
@@ -95,13 +95,13 @@ class _MilestoneViewState extends ConsumerState<MilestoneView> {
                   ),
                 ),
               ],
-            ]),
+            ])),
           ),
         sec(
           'Our thread',
           items.isEmpty
               ? Text('Moments you add appear here.', style: LachesisType.bodySmall.copyWith(color: c.onSurfaceVariant))
-              : Column(children: [
+              : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   for (final (i, e) in items.indexed)
                     ThreadTimelineItem(
                       key: ValueKey(e.id),

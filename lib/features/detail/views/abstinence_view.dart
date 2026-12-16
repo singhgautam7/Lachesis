@@ -88,7 +88,7 @@ class AbstinenceView extends ConsumerWidget {
               Align(alignment: Alignment.centerRight, child: Text('$goal d', style: LachesisType.small.copyWith(color: c.onSurfaceVariant, fontFeatures: tabular))),
             ]),
           ),
-        StatsRow([('Current', '${s.current} days'), ('Best streak', '${s.best} days'), ('Total', '${s.total} days')]),
+        StatsRow([('Current', countText(s.current, 'day')), ('Best streak', countText(s.best, 'day')), ('Total', countText(s.total, 'day'))]),
         if (slips.isNotEmpty)
           sec(
             'Slips',

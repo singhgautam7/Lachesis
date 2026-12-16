@@ -203,7 +203,7 @@ class _DueRow extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            ThreadProgress(percent: pct, semanticLabel: '${item.trackerName}, ${formatDaysSpan(days)}'),
+            ThreadProgress(percent: pct),
           ],
         ),
       ),

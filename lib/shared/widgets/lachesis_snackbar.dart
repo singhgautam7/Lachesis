@@ -150,6 +150,8 @@ class _SnackState extends State<_Snack> with SingleTickerProviderStateMixin {
           child: Semantics(
             liveRegion: true,
             container: true,
+            // Undo stays a button of its own for TalkBack.
+            explicitChildNodes: true,
             child: Material(
               color: widget.isError ? c.errorContainer : c.inverseSurface,
               shape: RoundedRectangleBorder(borderRadius: LachesisShape.largeR),
