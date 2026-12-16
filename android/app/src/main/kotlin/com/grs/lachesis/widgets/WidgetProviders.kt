@@ -7,6 +7,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -73,6 +74,9 @@ object WidgetPins {
             ctx, kind.ordinal + 1,
             Intent(ctx, PinReceiver::class.java).putExtra("kind", kind.id).putExtra("config", configJson),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)
-        return m.requestPinAppWidget(kind.component(ctx), null, cb)
+        val extras = runCatching {
+            Bundle().apply { putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW, WidgetUpdater.preview(ctx, kind, configJson)) }
+        }.getOrNull()
+        return m.requestPinAppWidget(kind.component(ctx), extras, cb)
     }
 }

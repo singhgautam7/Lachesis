@@ -300,7 +300,7 @@ class _KindStepState extends State<_KindStep> {
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(k.label, style: LachesisType.title.copyWith(color: k == _sel ? c.onSecondaryContainer : c.onSurface)),
                       Text(_kindBlurb[k]!.$1, style: LachesisType.caption.copyWith(color: k == _sel ? c.onSecondaryContainer : c.onSurfaceVariant)),
-                      Text(_kindBlurb[k]!.$2, style: LachesisType.small.copyWith(color: c.outline)),
+                      Text(_kindBlurb[k]!.$2, style: LachesisType.small.copyWith(color: k == _sel ? c.onSecondaryContainer : c.onSurfaceVariant)),
                     ]),
                   ),
                 ]),

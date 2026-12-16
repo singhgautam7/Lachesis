@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lachesis/core/data/drafts.dart';
 import 'package:lachesis/core/data/photo_repository.dart';
@@ -9,11 +10,13 @@ import 'package:lachesis/features/detail/entries_screen.dart';
 import 'package:lachesis/features/detail/entry_screen.dart';
 import 'package:lachesis/features/detail/tracker_screen.dart';
 import 'package:lachesis/features/detail/views/log_view.dart';
+import 'package:lachesis/features/entry/entry_form_screen.dart';
 import 'package:lachesis/features/lock/auth.dart';
 import 'package:lachesis/features/share/share_card_screen.dart';
 
 import '../../core/data/support.dart';
 
+import '../../kit/kit_helpers.dart' show loadFonts;
 import 'harness.dart';
 
 void main() {
@@ -37,6 +40,25 @@ void main() {
         }
       }
     }
+  });
+
+  tw('the usual gap and the time of an entry are not cut off', (t) async {
+    await t.runAsync(loadFonts);
+    bool cut(Finder f) => t.renderObject<RenderParagraph>(find.descendant(of: f, matching: find.byType(RichText))).didExceedMaxLines;
+    final night = DateTime.now().copyWith(hour: 22, minute: 58);
+    final id = await make(t, draftOf(TrackerKind.momentLog), fill: (env, id) async {
+      for (final n in [84, 56, 28, 0]) {
+        await env.entries.save(trackerId: id, timestamp: DateTime(night.year, night.month, night.day - n - 1, 22, 58), values: <EntryValue>[]);
+      }
+    });
+    await showPage(t, env, TrackerScreen(trackerId: id));
+    expect(cut(find.text('Usually every 28 days')), isFalse);
+    expect(cut(find.text('Due in 27 days')), isFalse);
+    final eid = (await t.runAsync(() => env.entries.latest(id)))!.id as int;
+    await showPage(t, env, EntryFormScreen(trackerId: id, entryId: eid));
+    expect(cut(find.text('10:58 pm')), isFalse);
+    expect(cut(find.text('Yesterday')), isFalse);
+    clean(t);
   });
 
   group('lists', () {

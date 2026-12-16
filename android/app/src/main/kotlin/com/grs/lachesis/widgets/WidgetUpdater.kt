@@ -52,6 +52,10 @@ object WidgetUpdater {
         }
     }
 
+    /** What the launcher shows in its "Add widget" sheet, before the widget has an id. */
+    fun preview(ctx: Context, kind: WidgetKind, configJson: String): RemoteViews =
+        Draw(ctx, 0, kind, WidgetConfig.parse(configJson, kind), Snapshot.load(ctx), false, 160).build()
+
     private fun remoteViews(ctx: Context, mgr: AppWidgetManager, id: Int, kind: WidgetKind): RemoteViews {
         val snap = Snapshot.load(ctx)
         val cfg = WidgetConfigs.load(ctx, id, kind)

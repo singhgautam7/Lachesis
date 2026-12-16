@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:lachesis/app/router.dart';
 import 'package:lachesis/core/data/drafts.dart';
 import 'package:lachesis/core/database/isar_service.dart';
 import 'package:lachesis/core/model/config.dart';
@@ -113,6 +114,29 @@ void main() {
         await t.pumpWidget(const SizedBox());
       });
     }
+  }
+
+  for (final (link, back) in [('/tracker/1', 'Back'), ('/new', 'Close'), ('/coming-up', 'Back')]) {
+    testWidgets('$link opened by a widget or notification goes back to Home', (t) async {
+      phone(t, bottom: 48, height: 780);
+      final env = (await t.runAsync(Env.open))!;
+      addTearDown(() => t.runAsync(env.close));
+      SharedPreferences.setMockInitialValues({});
+      final prefs = (await t.runAsync(SharedPreferences.getInstance))!;
+      await t.runAsync(() => env.trackers.create(water));
+      final router = createRouter(initial: link);
+      await t.pumpWidget(ProviderScope(
+        overrides: [isarProvider.overrideWithValue(env.isar), sharedPreferencesProvider.overrideWithValue(prefs)],
+        child: MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+      ));
+      await settle(t);
+      expect(find.text('Log entry').hitTestable(), findsNothing);
+      await t.tap(find.bySemanticsLabel(back).hitTestable().first);
+      await settle(t);
+      expect(find.text('Log entry').hitTestable(), findsOneWidget);
+      await t.pumpWidget(const SizedBox());
+      await settle(t); // queries in flight would stall closing the database
+    });
   }
 
   testWidgets('units are picked in a sheet', (t) async {

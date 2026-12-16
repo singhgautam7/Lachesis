@@ -50,8 +50,8 @@ GoRouter createRouter({String? initial, GoRouterRedirect? redirect, Listenable? 
     pageBuilder: (_, s) => MaterialPage<void>(key: ValueKey('${s.pageKey.value} ${s.matchedLocation}'), name: path, child: build(s)),
     routes: routes,
   );
-  StatefulShellBranch tab(String path, Widget child) =>
-      StatefulShellBranch(routes: [GoRoute(path: path, builder: (_, _) => child)]);
+  StatefulShellBranch tab(String path, Widget child, [List<RouteBase> routes = const []]) =>
+      StatefulShellBranch(routes: [GoRoute(path: path, builder: (_, _) => child, routes: routes)]);
 
   return GoRouter(
     navigatorKey: rootNavigatorKey,
@@ -64,7 +64,42 @@ GoRouter createRouter({String? initial, GoRouterRedirect? redirect, Listenable? 
         builder: (_, _, shell) => shell,
         navigatorContainerBuilder: (_, shell, children) => NavShell(shell: shell, children: children),
         branches: [
-          tab('/', const HomeScreen()),
+          // Under Home, so a page opened by a widget or notification has Home to go back to.
+          tab('/', const HomeScreen(), [
+            page('new', (_) => const NewTrackerScreen()),
+            page('tracker/:id', (s) => TrackerScreen(trackerId: _id(s)), [
+              page('log', (s) => EntryFormScreen(trackerId: _id(s), day: _q(s, 'day'), entryId: _q(s, 'entry'))),
+              page('entries', (s) => EntriesScreen(trackerId: _id(s))),
+              page('entry/:entryId', (s) => EntryScreen(trackerId: _id(s), entryId: _id(s, 'entryId'))),
+              page('compare', (s) => CompareScreen(trackerId: _id(s), fieldNo: _q(s, 'field'), a: _q(s, 'a'), b: _q(s, 'b'))),
+              page('edit', (s) => EditTrackerScreen(trackerId: _id(s))),
+              page('reminders', (s) => RemindersScreen(trackerId: _id(s))),
+              page('share', (s) => ShareCardScreen(trackerId: _id(s))),
+            ]),
+            page('search', (_) => const SearchScreen()),
+            page('archived', (_) => const ArchivedScreen()),
+            page('coming-up', (_) => const ComingUpScreen()),
+            page('settings', (_) => const SettingsScreen(), [
+              page('look', (_) => const LookScreen()),
+              page('theme', (_) => const ThemeScreen()),
+              page('preferences', (_) => const PreferencesScreen()),
+              page('reminders', (_) => const ReminderSettingsScreen()),
+              page('security', (_) => const SecurityScreen()),
+              page('photos', (_) => const PhotoStorageScreen()),
+            ]),
+            page('widgets', (_) => const WidgetsScreen(), [
+              page(':kind', (s) {
+                final kind = s.pathParameters['kind']!;
+                return kWidgetKinds.any((k) => k.$1 == kind) ? WidgetConfigurator(kind: kind) : const WidgetsScreen();
+              }),
+            ]),
+            page('guide', (_) => const FormulaGuideScreen()),
+            page('how-to-use', (_) => const HowToUseScreen()),
+            page('sample', (_) => const SampleScreen()),
+            page('backup', (_) => const BackupScreen()),
+            page('privacy', (_) => const PrivacyScreen()),
+            page('about', (_) => const AboutScreen()),
+          ]),
           tab('/trackers', const TrackersScreen()),
           tab('/calendar', const CalendarScreen()),
           tab('/insights', const InsightsScreen()),
@@ -72,40 +107,7 @@ GoRouter createRouter({String? initial, GoRouterRedirect? redirect, Listenable? 
         ],
       ),
       page('/onboarding', (_) => const OnboardingScreen()),
-      page('/new', (_) => const NewTrackerScreen()),
-      page('/tracker/:id', (s) => TrackerScreen(trackerId: _id(s)), [
-        page('log', (s) => EntryFormScreen(trackerId: _id(s), day: _q(s, 'day'), entryId: _q(s, 'entry'))),
-        page('entries', (s) => EntriesScreen(trackerId: _id(s))),
-        page('entry/:entryId', (s) => EntryScreen(trackerId: _id(s), entryId: _id(s, 'entryId'))),
-        page('compare', (s) => CompareScreen(trackerId: _id(s), fieldNo: _q(s, 'field'), a: _q(s, 'a'), b: _q(s, 'b'))),
-        page('edit', (s) => EditTrackerScreen(trackerId: _id(s))),
-        page('reminders', (s) => RemindersScreen(trackerId: _id(s))),
-        page('share', (s) => ShareCardScreen(trackerId: _id(s))),
-      ]),
-      page('/search', (_) => const SearchScreen()),
-      page('/archived', (_) => const ArchivedScreen()),
-      page('/coming-up', (_) => const ComingUpScreen()),
-      page('/settings', (_) => const SettingsScreen(), [
-        page('look', (_) => const LookScreen()),
-        page('theme', (_) => const ThemeScreen()),
-        page('preferences', (_) => const PreferencesScreen()),
-        page('reminders', (_) => const ReminderSettingsScreen()),
-        page('security', (_) => const SecurityScreen()),
-        page('photos', (_) => const PhotoStorageScreen()),
-      ]),
-      page('/widgets', (_) => const WidgetsScreen(), [
-        page(':kind', (s) {
-          final kind = s.pathParameters['kind']!;
-          return kWidgetKinds.any((k) => k.$1 == kind) ? WidgetConfigurator(kind: kind) : const WidgetsScreen();
-        }),
-      ]),
       page('/widget-config', (s) => WidgetConfigScreen(widgetId: _q(s, 'widgetId') ?? -1)),
-      page('/guide', (_) => const FormulaGuideScreen()),
-      page('/how-to-use', (_) => const HowToUseScreen()),
-      page('/sample', (_) => const SampleScreen()),
-      page('/backup', (_) => const BackupScreen()),
-      page('/privacy', (_) => const PrivacyScreen()),
-      page('/about', (_) => const AboutScreen()),
     ],
   );
 }

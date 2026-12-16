@@ -325,10 +325,13 @@ class Pair extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final base = LachesisType.small.copyWith(color: context.scheme.onSurfaceVariant, fontFeatures: tabular);
-    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-      Flexible(child: Text(left, maxLines: 1, overflow: TextOverflow.ellipsis, style: leftStyle ?? base)),
-      const SizedBox(width: LachesisSpace.sm),
-      Flexible(child: Text(right, maxLines: 1, textAlign: TextAlign.right, overflow: TextOverflow.ellipsis, style: rightStyle ?? base)),
-    ]);
+    // A Wrap, so neither side is cut at half the width. The right one drops to its own line when both don't fit.
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(alignment: WrapAlignment.spaceBetween, spacing: LachesisSpace.sm, children: [
+        Text(left, maxLines: 1, overflow: TextOverflow.ellipsis, style: leftStyle ?? base),
+        Text(right, maxLines: 1, overflow: TextOverflow.ellipsis, style: rightStyle ?? base),
+      ]),
+    );
   }
 }

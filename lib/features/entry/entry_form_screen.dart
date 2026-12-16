@@ -356,8 +356,8 @@ class _EntryFormState extends ConsumerState<EntryFormScreen> {
                 valueListenable: _dayError,
                 builder: (_, err, _) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: 12, children: [
-                    Expanded(flex: 13, child: PickerField(label: 'Date', icon: Icons.event_rounded, value: relativeDay(dayOf(at), dayOf(DateTime.now())), errorText: err?.$1, onTap: _pickDate)),
-                    Expanded(flex: 10, child: PickerField(label: 'Time', icon: Icons.schedule_rounded, value: formatTime(at), onTap: _pickTime)),
+                    Expanded(flex: 13, child: PickerField(label: 'Date', value: relativeDay(dayOf(at), dayOf(DateTime.now())), errorText: err?.$1, onTap: _pickDate)),
+                    Expanded(flex: 10, child: PickerField(label: 'Time', value: formatTime(at), onTap: _pickTime)),
                   ]),
                   if (err?.$2 != null)
                     Align(
