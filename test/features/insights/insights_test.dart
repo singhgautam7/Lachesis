@@ -10,6 +10,7 @@ import 'package:lachesis/core/model/enums.dart';
 import 'package:lachesis/core/model/reminder.dart';
 import 'package:lachesis/core/motion/motion.dart';
 import 'package:lachesis/core/theme/app_theme.dart';
+import 'package:lachesis/shared/widgets/widgets.dart';
 import 'package:lachesis/features/calendar/calendar_screen.dart';
 import 'package:lachesis/features/insights/insights_screen.dart';
 import 'package:lachesis/features/reminders/reminders_screen.dart';
@@ -213,7 +214,7 @@ void main() {
     await open(t);
     await fill(t);
     await _show(t, env, const WidgetConfigScreen(widgetId: 7));
-    await t.tap(find.text('Pick a tracker').last);
+    await t.tap(find.byType(PickerField).first);
     await _wait(t);
     await t.tap(find.text('Water').last);
     await _wait(t);

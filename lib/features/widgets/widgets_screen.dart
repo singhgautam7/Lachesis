@@ -206,7 +206,7 @@ class _WidgetConfiguratorState extends ConsumerState<WidgetConfigurator> {
                         ),
                       ],
                       const SizedBox(height: LachesisSpace.xl),
-                      const SectionHeader(label: 'Size'),
+                      const SectionHeader(label: 'Preview size'),
                       _Pick<bool>(
                         options: const [
                           (false, 'Small 2×2'),

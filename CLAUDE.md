@@ -2,7 +2,7 @@
 
 Offline Android app to track anything: numbers, moments, counts, streaks, countdowns, collections, expiry dates. Package `com.grs.lachesis`. No account, no analytics, no ads, no internet permission. Sibling of Kuber (expenses), Horae (clock) and Mull.
 
-**Status: building.** The plan is approved, all phases run together (2026-12-16). Foundations are done (kit, formula, data, native). Screens are in progress in `lib/features`.
+**Status: v1 built** on `feature/v1` (2026-12-16). All phases of `plan.md` are in. Not yet run on a real phone. Frame times: run `tool/timing_main.dart` in profile mode with a GPU emulator (`-gpu host`) and read `FRAMES` in logcat.
 
 ## Read before you start
 
