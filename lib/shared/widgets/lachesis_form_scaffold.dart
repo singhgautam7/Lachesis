@@ -49,7 +49,6 @@ class LachesisFormScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color surface = Theme.of(context).colorScheme.surface;
     final bool keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
     final double below = keyboard ? LachesisSpace.lg : systemNavBarInset(context) + LachesisSpace.lg;
     return LachesisScaffold(
@@ -77,17 +76,7 @@ class LachesisFormScaffold extends StatelessWidget {
                   right: 0,
                   bottom: 0,
                   height: fade,
-                  child: IgnorePointer(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: <Color>[surface.withValues(alpha: 0), surface],
-                        ),
-                      ),
-                    ),
-                  ),
+                  child: const BottomFade(),
                 ),
               ],
             ),
@@ -105,6 +94,30 @@ class LachesisFormScaffold extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Content fades into the page under a sticky button. Solid from [solidFrom] (0 to 1) down.
+class BottomFade extends StatelessWidget {
+  const BottomFade({this.solidFrom = 1, super.key});
+
+  final double solidFrom;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color surface = Theme.of(context).colorScheme.surface;
+    return IgnorePointer(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            stops: <double>[0, solidFrom],
+            colors: <Color>[surface.withValues(alpha: 0), surface],
+          ),
+        ),
       ),
     );
   }

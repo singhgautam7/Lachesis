@@ -207,8 +207,9 @@ class StatRow extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: LachesisSpace.tapTarget),
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: <Widget>[
-            Expanded(
+            Flexible(
               child: Text(label, style: LachesisType.bodySmall.copyWith(color: c.onSurfaceVariant)),
             ),
             const SizedBox(width: LachesisSpace.md),

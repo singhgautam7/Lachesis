@@ -14,6 +14,7 @@ import 'package:lachesis/features/detail/compare_screen.dart';
 import 'package:lachesis/features/detail/entries_screen.dart';
 import 'package:lachesis/features/detail/entry_screen.dart';
 import 'package:lachesis/features/detail/tracker_screen.dart';
+import 'package:lachesis/features/detail/views/log_view.dart';
 import 'package:lachesis/features/lock/auth.dart';
 import 'package:lachesis/features/share/share_card_screen.dart';
 
@@ -151,6 +152,13 @@ const _marks = {
 };
 
 void main() {
+  test('chart grid lines fall on round values', () {
+    expect(niceStep(3.1), 2);
+    expect(niceStep(0.9), 0.5);
+    expect(niceStep(40), 20);
+    expect(niceStep(3 * 3600, isDuration: true), 3600);
+  });
+
   late Env env;
 
   void tw(String name, Future<void> Function(WidgetTester t) body) {

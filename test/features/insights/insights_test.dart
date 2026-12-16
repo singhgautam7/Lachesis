@@ -242,6 +242,9 @@ void main() {
       await t.tap(find.text('Timeline'));
       await _wait(t);
       expect(find.textContaining('TODAY'), findsOneWidget);
+      // The month grid is gone, not drawn underneath.
+      final hidden = find.ancestor(of: find.bySemanticsLabel('Next month', skipOffstage: false).first, matching: find.byType(FadeTransition));
+      expect(t.widgetList<FadeTransition>(hidden).any((w) => w.opacity.value == 0), isTrue);
       expect(find.textContaining('Secret'), findsNothing);
       await t.drag(find.byType(ListView).last, const Offset(0, -300));
       await t.pump();

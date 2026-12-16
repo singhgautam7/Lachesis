@@ -136,7 +136,10 @@ class DetailPage extends StatelessWidget {
           for (final (i, c) in children.indexed) ...[if (i > 0) SizedBox(height: gap), c],
         ],
       ),
-      if (bottom != null) Positioned(left: LachesisSpace.screenMargin, right: LachesisSpace.screenMargin, bottom: inset + 16, child: bottom!),
+      if (bottom != null) ...[
+        Positioned(left: 0, right: 0, bottom: 0, height: inset + 104, child: const BottomFade(solidFrom: 0.45)),
+        Positioned(left: LachesisSpace.screenMargin, right: LachesisSpace.screenMargin, bottom: inset + 16, child: bottom!),
+      ],
     ]);
   }
 }
@@ -299,6 +302,7 @@ class PhotoStrip extends StatelessWidget {
         height: size,
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
+          clipBehavior: Clip.none,
           itemCount: photos.length,
           separatorBuilder: (_, _) => const SizedBox(width: LachesisSpace.sm),
           itemBuilder: (_, i) => GestureDetector(
@@ -321,10 +325,10 @@ class Pair extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final base = LachesisType.small.copyWith(color: context.scheme.onSurfaceVariant, fontFeatures: tabular);
-    return Row(children: [
+    return Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
       Flexible(child: Text(left, maxLines: 1, overflow: TextOverflow.ellipsis, style: leftStyle ?? base)),
       const SizedBox(width: LachesisSpace.sm),
-      Expanded(child: Text(right, maxLines: 1, textAlign: TextAlign.right, overflow: TextOverflow.ellipsis, style: rightStyle ?? base)),
+      Flexible(child: Text(right, maxLines: 1, textAlign: TextAlign.right, overflow: TextOverflow.ellipsis, style: rightStyle ?? base)),
     ]);
   }
 }

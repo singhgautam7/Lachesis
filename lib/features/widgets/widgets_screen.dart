@@ -245,6 +245,7 @@ class _WidgetConfiguratorState extends ConsumerState<WidgetConfigurator> {
                 ),
               ],
             ),
+            Positioned(left: 0, right: 0, bottom: 0, height: bottom + 88, child: const BottomFade(solidFrom: 0.45)),
             Positioned(
               left: LachesisSpace.screenMargin,
               right: LachesisSpace.screenMargin,

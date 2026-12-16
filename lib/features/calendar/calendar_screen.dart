@@ -166,20 +166,18 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
     ];
     final ids = cat == null ? null : {for (final t in inCat) t.id};
 
-    Widget fade(bool visible, int dir, Widget child) => TickerMode(
-      enabled: visible,
-      child: IgnorePointer(
-        ignoring: !visible,
-        child: AnimatedOpacity(
-          opacity: visible ? 1 : 0,
+    // TickerMode goes inside: outside, it would freeze the fade itself half way.
+    Widget fade(bool visible, int dir, Widget child) => IgnorePointer(
+      ignoring: !visible,
+      child: AnimatedOpacity(
+        opacity: visible ? 1 : 0,
+        duration: LachesisMotion.of(context, LachesisMotion.fxDefault),
+        curve: LachesisMotion.curveEffects,
+        child: AnimatedSlide(
+          offset: visible ? Offset.zero : Offset(.04 * dir, 0),
           duration: LachesisMotion.of(context, LachesisMotion.fxDefault),
           curve: LachesisMotion.curveEffects,
-          child: AnimatedSlide(
-            offset: visible ? Offset.zero : Offset(.04 * dir, 0),
-            duration: LachesisMotion.of(context, LachesisMotion.fxDefault),
-            curve: LachesisMotion.curveEffects,
-            child: child,
-          ),
+          child: TickerMode(enabled: visible, child: child),
         ),
       ),
     );

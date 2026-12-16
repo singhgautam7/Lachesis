@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,14 +25,32 @@ const _chartable = {FieldType.number, FieldType.slider, FieldType.rating, FieldT
 
 /// One field over one range, at most 200 points. Built here, never in a build method.
 class ChartData {
-  const ChartData(this.spots, this.days, this.vals, this.minY, this.maxY, this.unit, this.decimals, this.total, this.sum);
+  const ChartData(this.spots, this.days, this.vals, this.minY, this.maxY, this.low, this.high, this.unit, this.decimals, this.total, this.sum, this.isDuration);
   final List<FlSpot> spots;
   final List<int> days;
   final List<double> vals;
-  final double minY, maxY, sum;
+
+  /// [low], [high] and [sum] cover every value, not only the drawn points.
+  final double minY, maxY, low, high, sum;
   final String? unit;
   final int? decimals;
   final int total;
+  final bool isDuration;
+}
+
+/// A round distance between grid lines, so that 2 to 4 of them fit in [range]: 0.5, 1, 2, 5, or for a duration 30 m, 1 h, 2 h.
+double niceStep(double range, {bool isDuration = false}) {
+  final raw = range / 3;
+  if (isDuration) {
+    for (final s in const [1, 5, 15, 30, 60, 300, 900, 1800, 3600, 7200, 14400, 21600, 43200]) {
+      if (s >= raw) return s.toDouble();
+    }
+  }
+  final p = math.pow(10, (math.log(raw) / math.ln10).floor()).toDouble();
+  for (final m in const [1, 2, 5]) {
+    if (m * p >= raw) return m * p;
+  }
+  return 10 * p;
 }
 
 final logChartProvider = Provider.autoDispose.family<ChartData?, (int, int, int)>((ref, k) {
@@ -62,12 +82,13 @@ final logChartProvider = Provider.autoDispose.family<ChartData?, (int, int, int)
     if (v > hi) hi = v;
     sum += v;
   }
+  final low = lo, high = hi;
   if (lo == hi) {
     lo -= 1;
     hi += 1;
   }
   final pad = (hi - lo) * 0.1;
-  return ChartData([for (final i in keep) FlSpot(xs[i], vals[i])], [for (final i in keep) days[i]], [for (final i in keep) vals[i]], lo - pad, hi + pad, f.type == FieldType.calculated ? f.unit : shownUnit(f, sys), f.config.decimals, vals.length, sum);
+  return ChartData([for (final i in keep) FlSpot(xs[i], vals[i])], [for (final i in keep) days[i]], [for (final i in keep) vals[i]], lo - pad, hi + pad, low, high, f.type == FieldType.calculated ? f.unit : shownUnit(f, sys), f.config.decimals, vals.length, sum, f.type == FieldType.duration);
 });
 
 class LogView extends ConsumerStatefulWidget {
@@ -104,12 +125,12 @@ class _LogViewState extends ConsumerState<LogView> {
         final x = f.type == FieldType.calculated ? d.calc.at(f.fieldNo, e.id) : e.value(f.fieldNo)?.num;
         if (x == null) continue;
         final shown = f.type == FieldType.calculated ? x : toShown(f, x, sys);
-        hero = formatNumber(shown, decimals: f.config.decimals);
+        hero = f.type == FieldType.duration ? formatDuration(shown) : formatNumber(shown, decimals: f.config.decimals);
         heroUnit = f.type == FieldType.calculated ? f.unit : shownUnit(f, sys);
         break;
       }
       if (chart != null && chart.vals.length > 1) {
-        change = '${formatNumber(chart.vals.last - chart.vals.first, decimals: f.config.decimals, signed: true)}${chart.unit == null ? '' : ' ${chart.unit}'} since ${formatDay(chart.days.first, year: false)}';
+        change = '${formatDelta(f, chart.vals.last - chart.vals.first)}${chart.unit == null ? '' : ' ${chart.unit}'} since ${formatDay(chart.days.first, year: false)}';
       }
     }
     void openEntry(int eid) => context.push('/tracker/$id/entry/$eid');
@@ -127,6 +148,7 @@ class _LogViewState extends ConsumerState<LogView> {
                 padding: const EdgeInsets.only(bottom: LachesisSpace.md),
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
+                  clipBehavior: Clip.none,
                   child: Row(children: [
                     for (final cf in charts)
                       Padding(padding: const EdgeInsets.only(right: LachesisSpace.sm), child: LachesisChip(label: cf.label, selected: cf.fieldNo == f.fieldNo, onTap: () => setState(() => _field = cf.fieldNo))),
@@ -136,7 +158,7 @@ class _LogViewState extends ConsumerState<LogView> {
             SegmentedToggle<int>(options: [for (final r in _ranges) (r.$1, r.$2)], selected: _range, onChanged: (v) => setState(() => _range = v)),
             const SizedBox(height: LachesisSpace.md),
             LachesisCard(
-              padding: const EdgeInsets.fromLTRB(8, 16, 16, 12),
+              padding: const EdgeInsets.fromLTRB(8, 16, 8, 12),
               child: chart == null
                   ? SizedBox(height: 150, child: Center(child: Text('No values in this range', style: LachesisType.bodySmall.copyWith(color: c.onSurfaceVariant))))
                   : SizedBox(height: 150, child: _LineChart(key: ValueKey((f.fieldNo, _range)), data: chart)),
@@ -144,11 +166,11 @@ class _LogViewState extends ConsumerState<LogView> {
             if (chart != null) ...[
               const SizedBox(height: LachesisSpace.md),
               LachesisCard(
-                padding: const EdgeInsets.symmetric(vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: LachesisSpace.lg, vertical: 4),
                 child: Column(children: [
-                  StatRow(label: 'Average', value: _fmt(chart, chart.sum / chart.vals.length)),
-                  StatRow(label: 'Lowest', value: _fmt(chart, chart.vals.reduce((a, b) => a < b ? a : b))),
-                  StatRow(label: 'Highest', value: _fmt(chart, chart.vals.reduce((a, b) => a > b ? a : b))),
+                  StatRow(label: 'Average', value: _fmt(chart, chart.sum / chart.total)),
+                  StatRow(label: 'Lowest', value: _fmt(chart, chart.low)),
+                  StatRow(label: 'Highest', value: _fmt(chart, chart.high)),
                   StatRow(label: 'Entries', value: '${chart.total}'),
                 ]),
               ),
@@ -185,8 +207,9 @@ class _LogViewState extends ConsumerState<LogView> {
     );
   }
 
-  String _fmt(ChartData c, double v) => '${formatNumber(v, decimals: c.decimals)}${c.unit == null ? '' : ' ${c.unit}'}';
 }
+
+String _fmt(ChartData c, double v) => c.isDuration ? formatDuration(v) : '${formatNumber(v, decimals: c.decimals)}${c.unit == null ? '' : ' ${c.unit}'}';
 
 class _LineChart extends StatelessWidget {
   const _LineChart({required this.data, super.key});
@@ -198,7 +221,7 @@ class _LineChart extends StatelessWidget {
     final colors = context.colors;
     final label = LachesisType.small.copyWith(color: c.onSurfaceVariant, fontFeatures: tabular);
     final maxX = data.spots.last.x;
-    final iv = (data.maxY - data.minY) / 2;
+    final iv = niceStep(data.maxY - data.minY, isDuration: data.isDuration);
     return RepaintBoundary(
       child: ChartDrawIn(
         kind: ChartKind.line,
@@ -209,7 +232,10 @@ class _LineChart extends StatelessWidget {
               widthFactor: p.t.clamp(0.001, 1.0),
               child: SizedBox(
                 width: box.maxWidth,
-                child: LineChart(
+                // Room for the last dot.
+                child: Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: LineChart(
                   duration: Duration.zero,
                   LineChartData(
                     minY: data.minY,
@@ -230,7 +256,12 @@ class _LineChart extends StatelessWidget {
                           showTitles: true,
                           reservedSize: 40,
                           interval: iv,
-                          getTitlesWidget: (v, m) => SideTitleWidget(meta: m, child: Text(formatNumber(v, decimals: iv < 1 ? 1 : 0), style: label)),
+                          minIncluded: false,
+                          maxIncluded: false,
+                          getTitlesWidget: (v, m) => SideTitleWidget(
+                            meta: m,
+                            child: Text(data.isDuration ? formatDuration(v) : formatNumber(v, decimals: iv >= 1 ? 0 : (iv >= 0.1 ? 1 : 2)), style: label, maxLines: 1),
+                          ),
                         ),
                       ),
                       bottomTitles: AxisTitles(
@@ -241,7 +272,7 @@ class _LineChart extends StatelessWidget {
                           getTitlesWidget: (v, m) {
                             final i = data.spots.indexWhere((s) => s.x >= v - 0.01);
                             final day = data.days[i < 0 ? data.days.length - 1 : i];
-                            return SideTitleWidget(meta: m, child: Text(formatDay(day, year: false), style: label));
+                            return SideTitleWidget(meta: m, fitInside: SideTitleFitInsideData.fromTitleMeta(m, distanceFromEdge: 0), child: Text(formatDay(day, year: false), style: label));
                           },
                         ),
                       ),
@@ -252,7 +283,7 @@ class _LineChart extends StatelessWidget {
                         getTooltipItems: (spots) => [
                           for (final s in spots)
                             LineTooltipItem(
-                              '${formatNumber(data.vals[s.spotIndex], decimals: data.decimals)}${data.unit == null ? '' : ' ${data.unit}'}\n${formatDay(data.days[s.spotIndex], year: false)}',
+                              '${_fmt(data, data.vals[s.spotIndex])}\n${formatDay(data.days[s.spotIndex], year: false)}',
                               LachesisType.small.copyWith(color: c.onSurface, fontWeight: FontWeight.w600, fontFeatures: tabular),
                             ),
                         ],
@@ -274,6 +305,7 @@ class _LineChart extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
                 ),
               ),
             ),
