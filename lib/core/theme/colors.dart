@@ -76,12 +76,12 @@ class LachesisColors extends ThemeExtension<LachesisColors> {
   );
 
   @override
-  LachesisColors copyWith({Color? warning, Color? warningContainer, Color? onWarningContainer}) => LachesisColors(
+  LachesisColors copyWith({Color? warning, Color? warningContainer, Color? onWarningContainer, Color? chartArea}) => LachesisColors(
     warning: warning ?? this.warning,
     warningContainer: warningContainer ?? this.warningContainer,
     onWarningContainer: onWarningContainer ?? this.onWarningContainer,
     aliasColors: aliasColors,
-    chartArea: chartArea,
+    chartArea: chartArea ?? this.chartArea,
     tiles: tiles,
     dark: dark,
   );

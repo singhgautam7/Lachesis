@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../theme/theme_families.dart';
 import '../units/units.dart';
 import '../utils/prefs_keys.dart';
+import 'native_bridge.dart';
 
 /// Overridden in main() with the instance loaded before runApp.
 final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
@@ -16,6 +18,10 @@ class SettingsState {
     this.onboarded = false,
     this.themeMode = ThemeMode.system,
     this.pureBlack = false,
+    this.family = ThemeFamily.lachesis,
+    this.expressive = true,
+    this.wallpaper = false,
+    this.wallpaperSeed,
     this.reduceMotion = false,
     this.unitSystem = UnitSystem.metric,
     this.keepOriginals = false,
@@ -29,8 +35,23 @@ class SettingsState {
   final bool onboarded;
   final ThemeMode themeMode;
   final bool pureBlack, reduceMotion, keepOriginals, vibrate, appLock, hideInRecents;
+  final ThemeFamily family;
+
+  /// Backgrounds take a tint of the theme. Off: neutral greys.
+  final bool expressive;
+
+  /// Colours from the wallpaper, once Android gave [wallpaperSeed].
+  final bool wallpaper;
+  final int? wallpaperSeed;
   final UnitSystem unitSystem;
   final DateTime? lastBackup;
+
+  ThemeLook get look => (
+    family: family,
+    expressive: expressive,
+    pureBlack: pureBlack,
+    seed: wallpaper && wallpaperSeed != null ? Color(wallpaperSeed!) : null,
+  );
 
   factory SettingsState.fromPrefs(SharedPreferences p) {
     final mode = p.getInt(kPrefThemeMode) ?? 0;
@@ -45,6 +66,10 @@ class SettingsState {
         _ => ThemeMode.system,
       },
       pureBlack: p.getBool(kPrefPureBlack) ?? false,
+      family: ThemeFamily.byName(p.getString(kPrefThemeFamily)),
+      expressive: p.getBool(kPrefExpressive) ?? true,
+      wallpaper: p.getBool(kPrefWallpaper) ?? false,
+      wallpaperSeed: p.getInt(kPrefWallpaperSeed),
       reduceMotion: p.getBool(kPrefReduceMotion) ?? false,
       unitSystem: unit == 1 ? UnitSystem.imperial : UnitSystem.metric,
       keepOriginals: p.getBool(kPrefKeepOriginals) ?? false,
@@ -80,6 +105,24 @@ class SettingsNotifier extends Notifier<SettingsState> {
   }
 
   Future<void> setPureBlack(bool v) => _bool(kPrefPureBlack, v);
+  Future<void> setExpressive(bool v) => _bool(kPrefExpressive, v);
+  Future<void> setWallpaper(bool v) => _bool(kPrefWallpaper, v);
+
+  /// Picking a family also leaves the wallpaper colours.
+  Future<void> setFamily(ThemeFamily f) async {
+    await _p.setString(kPrefThemeFamily, f.name);
+    await _bool(kPrefWallpaper, false);
+  }
+
+  /// Asks Android for the wallpaper colour again. Null below Android 12.
+  Future<int?> refreshWallpaper() async {
+    final seed = await NativeBridge.wallpaperColor();
+    if (seed != null && seed != state.wallpaperSeed) {
+      await _p.setInt(kPrefWallpaperSeed, seed);
+      _reload();
+    }
+    return seed;
+  }
   Future<void> setReduceMotion(bool v) => _bool(kPrefReduceMotion, v);
   Future<void> setKeepOriginals(bool v) => _bool(kPrefKeepOriginals, v);
   Future<void> setVibrate(bool v) => _bool(kPrefVibrate, v);

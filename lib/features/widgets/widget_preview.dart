@@ -10,7 +10,7 @@ import '../../core/utils/day.dart';
 import '../../shared/widgets/widgets.dart';
 import '../home/home_providers.dart';
 
-/// The five widget kinds, in the order of the Type chips: (id, label, tracker kinds it can show).
+/// The five widget kinds, in the order of the gallery: (id, label, tracker kinds it can show).
 const kWidgetKinds = <(String, String, List<TrackerKind>)>[
   ('counter', 'Counter', [TrackerKind.counter]),
   (

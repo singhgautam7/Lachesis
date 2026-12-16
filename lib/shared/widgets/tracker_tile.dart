@@ -30,9 +30,12 @@ class TrackerTile extends StatelessWidget {
 }
 
 /// The quiet 40 dp tile of settings rows and "How to use" steps (Kuber's `KuberIconTile`).
+/// [IconTile.text] shows a short sign instead: kg, lb.
 class IconTile extends StatelessWidget {
-  const IconTile(this.icon, {super.key});
-  final IconData icon;
+  const IconTile(IconData this.icon, {super.key}) : text = null;
+  const IconTile.text(String this.text, {super.key}) : icon = null;
+  final IconData? icon;
+  final String? text;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +44,10 @@ class IconTile extends StatelessWidget {
       width: 40,
       height: 40,
       decoration: BoxDecoration(color: c.secondaryContainer, borderRadius: LachesisShape.mediumR),
-      child: Icon(icon, size: 22, color: c.onSecondaryContainer),
+      alignment: Alignment.center,
+      child: text == null
+          ? Icon(icon, size: 22, color: c.onSecondaryContainer)
+          : Text(text!, textScaler: TextScaler.noScaling, style: LachesisType.titleSmall.copyWith(color: c.onSecondaryContainer)),
     );
   }
 }

@@ -45,6 +45,7 @@ class NativeChannel(private val activity: Activity, private val onFinishConfig: 
 
     private fun handle(call: MethodCall, result: MethodChannel.Result) {
         when (call.method) {
+            "wallpaperColor" -> result.success(if (Build.VERSION.SDK_INT >= 31) ctx.getColor(android.R.color.system_accent1_600) else null)
             "isLowRam" -> result.success((ctx.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).isLowRamDevice)
             "notificationsAllowed" -> result.success(NotificationManagerCompat.from(ctx).areNotificationsEnabled())
             "requestNotifications" -> requestNotifications(result)

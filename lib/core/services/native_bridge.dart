@@ -29,6 +29,9 @@ class NativeBridge {
 
   static Future<bool> isLowRam() => _call<bool>('isLowRam', false);
 
+  /// The accent Android took from the wallpaper (Android 12 and up), else null.
+  static Future<int?> wallpaperColor() => _call<int?>('wallpaperColor', null);
+
   /// `{id: String, trackerId: int, amount: int, timeMs: int, day: int}` per +1 taken outside the app.
   static Future<List<Map<String, Object?>>> readInbox() => _maps('inboxRead');
 

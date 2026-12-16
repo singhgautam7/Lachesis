@@ -479,7 +479,6 @@ void main() {
         note: 'Future dates are off.',
       ),
     );
-    await open(showTimePickerSheet(ctx, initial: const TimeOfDay(hour: 7, minute: 30)));
     await open(showIconColorPicker(context: ctx, icon: 'water_drop', color: 'blue'));
     showLachesisSnackBar(ctx, 'Entry deleted', actionLabel: 'Undo', onAction: () {});
     await t.pump(const Duration(milliseconds: 600));

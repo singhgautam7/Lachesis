@@ -150,7 +150,7 @@ class _EntryFormState extends ConsumerState<EntryFormScreen> {
 
   Future<void> _pickTime() async {
     final c = _at.value;
-    final tm = await showTimePickerSheet(context, initial: TimeOfDay.fromDateTime(c));
+    final tm = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(c));
     if (tm == null) return;
     _at.value = DateTime(c.year, c.month, c.day, tm.hour, tm.minute);
     _touch();

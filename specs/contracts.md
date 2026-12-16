@@ -67,6 +67,7 @@ Every method fails soft in Dart (returns the empty value) so tests and a missing
 
 | Dart method | Native | Payload |
 |---|---|---|
+| `wallpaperColor()` | `wallpaperColor` | int ARGB, null below Android 12 |
 | `isLowRam()` | `isLowRam` | bool |
 | `readInbox()` | `inboxRead` | list of `{id:String, trackerId:int, amount:int, timeMs:int, day:int}` |
 | `ackInbox(ids)` | `inboxAck` | list of ids |
@@ -112,7 +113,7 @@ Every method fails soft in Dart (returns the empty value) so tests and a missing
 | `/tracker/:id/edit`, `/new` | 09 to 12 |
 | `/tracker/:id/reminders`, `/tracker/:id/share` | 23, 26 |
 | `/search`, `/archived`, `/coming-up` | 08, plan §2 |
-| `/settings`, `/settings/photos`, `/widgets`, `/widget-config?widgetId=` | 29, 30 |
+| `/settings`, `/settings/look`, `/theme`, `/preferences`, `/reminders`, `/security`, `/photos` (all under `/settings`), `/widgets`, `/widgets/:kind`, `/widget-config?widgetId=` | 29, 30 |
 | `/guide`, `/sample`, `/backup`, `/privacy`, `/about` | 31 to 34 |
 | `/how-to-use` | every "How to use" sheet, not in the design |
 

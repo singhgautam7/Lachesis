@@ -18,7 +18,9 @@ import 'package:lachesis/features/onboarding/onboarding_screen.dart';
 import 'package:lachesis/features/sample/sample_screen.dart';
 import 'package:lachesis/features/settings/photo_storage_screen.dart';
 import 'package:lachesis/core/services/sample_data_service.dart';
+import 'package:lachesis/features/settings/settings_pages.dart';
 import 'package:lachesis/features/settings/settings_screen.dart';
+import 'package:lachesis/features/settings/theme_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/data/support.dart';
@@ -85,6 +87,12 @@ void main() {
         }
 
         await show(const OnboardingScreen());
+        for (final next in ['Next', 'Next', 'Next', 'Next']) {
+          await t.tap(find.text(next));
+          await settle(t);
+          await t.pump(const Duration(seconds: 3)); // the scene plays out
+          expect(t.takeException(), isNull);
+        }
         await show(const HomeScreen()); // empty
         await t.runAsync(() async {
           await env.trackers.create(water);
@@ -95,12 +103,44 @@ void main() {
         expect(find.text('Water'), findsOneWidget);
         await show(const MoreScreen());
         await show(const SettingsScreen());
+        await show(const LookScreen());
+        await show(const ThemeScreen());
+        await show(const PreferencesScreen());
+        await show(const ReminderSettingsScreen());
+        await show(const SecurityScreen());
         await show(const BackupScreen());
         await show(const SampleScreen());
         await t.pumpWidget(const SizedBox());
       });
     }
   }
+
+  testWidgets('units are picked in a sheet', (t) async {
+    phone(t, bottom: 48, height: 780);
+    final env = (await t.runAsync(Env.open))!;
+    addTearDown(() => t.runAsync(env.close));
+    await t.pumpWidget(app(env, const PreferencesScreen()));
+    await settle(t);
+    expect(find.text('Metric'), findsOneWidget);
+    await t.tap(find.text('Metric'));
+    await settle(t);
+    await t.tap(find.text('Imperial'));
+    await settle(t);
+    expect(find.text('Metric'), findsNothing);
+    expect(find.text('Imperial'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a theme family is remembered and leaves the wallpaper colours', (t) async {
+    SharedPreferences.setMockInitialValues({'lachesis_wallpaper': true, 'lachesis_wallpaper_seed': 0xFF8E4585});
+    final prefs = (await t.runAsync(SharedPreferences.getInstance))!;
+    final c = ProviderContainer(overrides: [sharedPreferencesProvider.overrideWithValue(prefs)]);
+    addTearDown(c.dispose);
+    expect(c.read(settingsProvider).look.seed, const Color(0xFF8E4585));
+    await c.read(settingsProvider.notifier).setFamily(ThemeFamily.fern);
+    expect(c.read(settingsProvider).look, (family: ThemeFamily.fern, expressive: true, pureBlack: false, seed: null));
+    expect(SettingsState.fromPrefs(prefs).family, ThemeFamily.fern);
+  });
 
   testWidgets('+1 changes the count and Undo reverts it', (t) async {
     phone(t, bottom: 48, height: 780);

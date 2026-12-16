@@ -86,6 +86,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ] else if (none) ...[
                 enter(const _EmptyHome()),
               ] else ...[
+                enter(const _HomeActions()),
+                const SizedBox(height: LachesisSpace.sectionGap),
                 enter(const _DueSection()),
                 const SizedBox(height: LachesisSpace.sectionGap),
                 enter(const _PinnedSection()),
@@ -121,6 +123,92 @@ class _Greeting extends ConsumerWidget {
       ],
     );
   }
+}
+
+/// The two things done most, as big as they matter.
+class _HomeActions extends StatelessWidget {
+  const _HomeActions();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.scheme;
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: LachesisSpace.cardGap,
+        children: [
+          Expanded(
+            child: _ActionTile(icon: Icons.edit_note_rounded, label: 'Log entry', fill: c.primary, ink: c.onPrimary, onTap: () => showQuickLog(context)),
+          ),
+          Expanded(
+            child: _ActionTile(
+              icon: Icons.add_rounded,
+              label: 'New tracker',
+              fill: c.secondaryContainer,
+              ink: c.onSecondaryContainer,
+              onTap: () => context.push('/new'),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ActionTile extends StatelessWidget {
+  const _ActionTile({required this.icon, required this.label, required this.fill, required this.ink, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final Color fill, ink;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: Pressable(
+      kind: PressKind.button,
+      restRadius: LachesisShape.extraLarge,
+      pressedRadius: LachesisShape.medium,
+      builder: (context, radius, _) => Material(
+        color: fill,
+        animationDuration: Duration.zero,
+        borderRadius: BorderRadius.circular(radius),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Stack(
+            children: [
+              // The same glyph, huge and faint, running off the corner.
+              Positioned(
+                right: -28,
+                top: -28,
+                child: Transform.rotate(angle: -0.2, child: Icon(icon, size: 136, color: ink.withValues(alpha: 0.1))),
+              ),
+              Container(
+                constraints: const BoxConstraints(minHeight: 136),
+                padding: const EdgeInsets.all(LachesisSpace.lg),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(color: ink.withValues(alpha: 0.14), borderRadius: LachesisShape.largeR),
+                      child: Icon(icon, size: 28, color: ink),
+                    ),
+                    const SizedBox(height: LachesisSpace.xl),
+                    Text(label, style: LachesisType.headerTitle.copyWith(fontSize: 20, height: 1.2, color: ink)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class _CardSkeletons extends StatelessWidget {

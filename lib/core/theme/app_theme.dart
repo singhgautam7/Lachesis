@@ -1,25 +1,31 @@
 import 'package:flutter/material.dart';
 
 import 'colors.dart';
+import 'theme_families.dart';
 import 'tokens.dart';
 import 'typography.dart';
 
 export 'colors.dart';
+export 'theme_families.dart';
 export 'tokens.dart';
 export 'typography.dart';
 
-/// Three lazy themes from the handoff palette (Indigo and brass). No shadows.
+/// Lachesis' own palette is the handoff's Indigo and brass, the other families come from
+/// [schemeOf]. Themes are built when first asked for. No shadows.
 abstract final class AppTheme {
-  static ThemeData? _lazyLight;
-  static ThemeData? _lazyDark;
-  static ThemeData? _lazyBlack;
+  static final Map<(ThemeLook, Brightness), ThemeData> _built = <(ThemeLook, Brightness), ThemeData>{};
 
-  static ThemeData get light => _lazyLight ??= _build(_lightScheme, LachesisColors.light);
-  static ThemeData get dark => _lazyDark ??= _build(_darkScheme, LachesisColors.darkSet);
-  static ThemeData get pureBlack => _lazyBlack ??= _build(
-    _darkScheme.copyWith(surface: const Color(0xFF000000), surfaceContainerLowest: const Color(0xFF000000)),
-    LachesisColors.darkSet,
+  static ThemeData of(ThemeLook look, Brightness b) => _built[(look, b)] ??= _build(
+    scheme(look, b),
+    b == Brightness.dark ? LachesisColors.darkSet : LachesisColors.light,
   );
+
+  static ColorScheme scheme(ThemeLook look, Brightness b) => schemeOf(look, b == Brightness.dark ? _darkScheme : _lightScheme);
+
+  static ThemeData get light => of(kDefaultLook, Brightness.light);
+  static ThemeData get dark => of(kDefaultLook, Brightness.dark);
+  static ThemeData get pureBlack =>
+      of((family: ThemeFamily.lachesis, expressive: true, pureBlack: true, seed: null), Brightness.dark);
 
   static const ColorScheme _lightScheme = ColorScheme(
     brightness: Brightness.light,
@@ -109,7 +115,9 @@ abstract final class AppTheme {
       splashFactory: InkSparkle.splashFactory,
       splashColor: cs.onSurface.withValues(alpha: 0.1),
       highlightColor: cs.onSurface.withValues(alpha: 0.1),
-      extensions: <ThemeExtension<dynamic>>[extra],
+      extensions: <ThemeExtension<dynamic>>[
+        extra.copyWith(chartArea: cs.primary.withValues(alpha: extra.dark ? 0.20 : 0.14)),
+      ],
       // Depth is a 1 dp outline. No shadows, no tonal elevation.
       cardTheme: CardThemeData(
         elevation: 0,
@@ -139,6 +147,15 @@ abstract final class AppTheme {
         cursorColor: cs.primary,
         selectionColor: cs.primaryContainer,
         selectionHandleColor: cs.primary,
+      ),
+      // Android's own clock dial. am and pm would be brass, which is only for the current mark.
+      timePickerTheme: TimePickerThemeData(
+        dayPeriodColor: WidgetStateColor.resolveWith(
+          (Set<WidgetState> s) => s.contains(WidgetState.selected) ? cs.secondaryContainer : cs.surfaceContainerHigh,
+        ),
+        dayPeriodTextColor: WidgetStateColor.resolveWith(
+          (Set<WidgetState> s) => s.contains(WidgetState.selected) ? cs.onSecondaryContainer : cs.onSurfaceVariant,
+        ),
       ),
       progressIndicatorTheme: ProgressIndicatorThemeData(color: cs.primary),
       // L4: a check in the thumb when on, 2 dp outline when off.

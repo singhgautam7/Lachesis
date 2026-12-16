@@ -5,6 +5,14 @@ const kPrefOnboarded = 'lachesis_onboarded';
 /// int: 0 system, 1 light, 2 dark.
 const kPrefThemeMode = 'lachesis_theme_mode';
 const kPrefPureBlack = 'lachesis_pure_black';
+
+/// String: a ThemeFamily name.
+const kPrefThemeFamily = 'lachesis_theme_family';
+const kPrefExpressive = 'lachesis_expressive';
+const kPrefWallpaper = 'lachesis_wallpaper';
+
+/// int: the last wallpaper colour Android gave, so the first frame has it.
+const kPrefWallpaperSeed = 'lachesis_wallpaper_seed';
 const kPrefReduceMotion = 'lachesis_reduce_motion';
 
 /// int: UnitSystem index, 0 metric, 1 imperial.
@@ -26,6 +34,8 @@ const kBackedUpPrefs = [
   kPrefOnboarded,
   kPrefThemeMode,
   kPrefPureBlack,
+  kPrefThemeFamily,
+  kPrefExpressive,
   kPrefReduceMotion,
   kPrefUnitSystem,
   kPrefKeepOriginals,

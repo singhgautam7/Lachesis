@@ -90,9 +90,9 @@ const remindersGuide = HowToUse('How reminders work', 'You choose when. Nothing 
 ]);
 
 const widgetsGuide = HowToUse('How widgets work', 'Put a tracker on your home screen.', [
-  (Icons.widgets_rounded, 'Pick a type', 'Counter, days since, countdown, latest value or due soon.'),
-  (Icons.palette_outlined, 'Pick a tracker and a style', 'The preview changes as you choose.'),
-  (Icons.add_to_home_screen_rounded, 'Place it', 'Tap the button and Android asks where to put it.'),
+  (Icons.widgets_rounded, 'Pick a widget', 'Each one shows your own numbers. Tap plus to place it as it is.'),
+  (Icons.palette_outlined, 'Change it first', 'Tap the card to choose the tracker and the style.'),
+  (Icons.add_to_home_screen_rounded, 'Place it', 'Android asks where to put it.'),
   (Icons.open_in_full_rounded, 'Resize it', 'Press and hold the widget on your home screen, then drag its edges.'),
 ]);
 

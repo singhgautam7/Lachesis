@@ -22,12 +22,15 @@ import '../features/onboarding/onboarding_screen.dart';
 import '../features/reminders/reminders_screen.dart';
 import '../features/sample/sample_screen.dart';
 import '../features/settings/photo_storage_screen.dart';
+import '../features/settings/settings_pages.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/settings/theme_screen.dart';
 import '../features/share/share_card_screen.dart';
 import '../features/trackers/archived_screen.dart';
 import '../features/trackers/search_screen.dart';
 import '../features/trackers/trackers_screen.dart';
 import '../features/widgets/widget_config_screen.dart';
+import '../features/widgets/widget_preview.dart' show kWidgetKinds;
 import '../features/widgets/widgets_screen.dart';
 import 'nav_shell.dart';
 
@@ -82,8 +85,20 @@ GoRouter createRouter({String? initial, GoRouterRedirect? redirect, Listenable? 
       page('/search', (_) => const SearchScreen()),
       page('/archived', (_) => const ArchivedScreen()),
       page('/coming-up', (_) => const ComingUpScreen()),
-      page('/settings', (_) => const SettingsScreen(), [page('photos', (_) => const PhotoStorageScreen())]),
-      page('/widgets', (_) => const WidgetsScreen()),
+      page('/settings', (_) => const SettingsScreen(), [
+        page('look', (_) => const LookScreen()),
+        page('theme', (_) => const ThemeScreen()),
+        page('preferences', (_) => const PreferencesScreen()),
+        page('reminders', (_) => const ReminderSettingsScreen()),
+        page('security', (_) => const SecurityScreen()),
+        page('photos', (_) => const PhotoStorageScreen()),
+      ]),
+      page('/widgets', (_) => const WidgetsScreen(), [
+        page(':kind', (s) {
+          final kind = s.pathParameters['kind']!;
+          return kWidgetKinds.any((k) => k.$1 == kind) ? WidgetConfigurator(kind: kind) : const WidgetsScreen();
+        }),
+      ]),
       page('/widget-config', (s) => WidgetConfigScreen(widgetId: _q(s, 'widgetId') ?? -1)),
       page('/guide', (_) => const FormulaGuideScreen()),
       page('/how-to-use', (_) => const HowToUseScreen()),

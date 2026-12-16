@@ -232,12 +232,22 @@ class BuilderNotifier extends AutoDisposeFamilyNotifier<BuilderState, int> {
     );
   }
 
-  void goKind() => state = state.copy(step: 1);
+  /// From scratch. What a preset filled in does not come along.
+  void goKind() {
+    if (_viaPreset) state = const BuilderState(loaded: true);
+    _viaPreset = false;
+    state = state.copy(step: 1);
+  }
 
   /// One step back. The form returns to where it came from.
   void back() => state = state.copy(step: state.step == 2 && !_viaPreset ? 1 : 0);
 
   void pickKind(TrackerKind k) {
+    // Back and forward again with the same kind keeps the form as it was.
+    if (k == state.kind) {
+      state = state.copy(step: 2);
+      return;
+    }
     var cfg = const TrackerConfig();
     final today = dayOf(DateTime.now());
     if (k == TrackerKind.milestone || k == TrackerKind.abstinence) cfg = cfg.patch({'startDay': today});

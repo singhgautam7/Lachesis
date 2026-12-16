@@ -48,8 +48,12 @@ flutter build apk --release --target-platform android-arm64 --obfuscate --split-
 7. No em dashes and no helper text that adds nothing.
 7a. Headers: back (or close), title, then at most two buttons, the last one an `OverflowButton`. Only Home has three.
 7b. Every tracker type and feature page has a "How to use" sheet, first in the overflow. Texts are in `features/help/guides.dart`, all listed in More, How to use. A new type or feature page needs one.
-7c. Progress is `LachesisProgress` (Kuber's wave). `ThreadProgress` with its knots is only for art: onboarding, About, empty states.
+7c. Progress is `LachesisProgress` (Kuber's wave). `ThreadProgress` with its knots is only for art: About, empty states. Onboarding has its own scenes in `intro_art.dart`.
 7d. The nav pill is as wide as its items and centred, like Kuber. This replaces the full-width bar in the handoff.
+7e. More and Settings follow Kuber: every row icon is an `IconTile` in one tint, Settings is a plain row in More, About. Settings is an index of pages (`settings_pages.dart`), and everything about data lives there.
+7f. Colours can be any `ThemeFamily` or the wallpaper, so never assume indigo. `theme_families_test.dart` checks text contrast in all of them.
+7g. Pages with steps keep the header and the steps bar still and swap only what is under them (`new_tracker_screen.dart`). Back is an arrow and a button.
+7h. Time is picked with Flutter's `showTimePicker`, not a sheet.
 
 **Data**
 8. Widgets never touch Isar. Repositories only, one `writeTxn` per user action.

@@ -13,6 +13,7 @@ class LachesisCard extends StatelessWidget {
     this.onTap,
     this.onLongPress,
     this.color,
+    this.selected = false,
     this.semanticLabel,
     super.key,
   });
@@ -22,6 +23,9 @@ class LachesisCard extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback? onLongPress;
   final Color? color;
+
+  /// A 2 dp primary outline: the chosen card of a set.
+  final bool selected;
   final String? semanticLabel;
 
   @override
@@ -29,7 +33,7 @@ class LachesisCard extends StatelessWidget {
     final ColorScheme c = Theme.of(context).colorScheme;
     final RoundedRectangleBorder shape = RoundedRectangleBorder(
       borderRadius: LachesisShape.cardR,
-      side: BorderSide(color: c.outlineVariant),
+      side: BorderSide(color: selected ? c.primary : c.outlineVariant, width: selected ? 2 : 1),
     );
     final Widget body = Material(
       color: color ?? c.surfaceContainer,
@@ -48,6 +52,7 @@ class LachesisCard extends StatelessWidget {
     if (onTap == null && onLongPress == null) return semanticLabel == null ? body : Semantics(label: semanticLabel, child: body);
     return Semantics(
       button: true,
+      selected: selected ? true : null,
       label: semanticLabel,
       child: Pressable(kind: PressKind.card, haptic: false, child: body),
     );

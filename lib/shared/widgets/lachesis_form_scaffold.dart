@@ -48,53 +48,82 @@ class LachesisFormScaffold extends StatelessWidget {
   static const double fade = 24;
 
   @override
+  Widget build(BuildContext context) => LachesisScaffold(
+    header: LachesisHeader(
+      title: title,
+      subtitle: subtitle,
+      onBack: onClose,
+      backIcon: Icons.close_rounded,
+      backLabel: 'Close',
+      actions: headerActions,
+    ),
+    body: LachesisFormBody(
+      submitLabel: submitLabel,
+      onSubmit: onSubmit,
+      submitIcon: submitIcon,
+      isLoading: isLoading,
+      secondary: secondary,
+      controller: controller,
+      children: <Widget>[LachesisScaffold.gap(), ...children],
+    ),
+  );
+}
+
+/// The scroll area and sticky buttons of [LachesisFormScaffold], for a page that keeps its own
+/// header while the form under it changes (the steps of New tracker).
+class LachesisFormBody extends StatelessWidget {
+  const LachesisFormBody({
+    required this.children,
+    required this.submitLabel,
+    required this.onSubmit,
+    this.secondary,
+    this.isLoading = false,
+    this.submitIcon,
+    this.controller,
+    super.key,
+  });
+
+  final List<Widget> children;
+  final String submitLabel;
+  final VoidCallback? onSubmit;
+  final bool isLoading;
+  final IconData? submitIcon;
+  final Widget? secondary;
+  final ScrollController? controller;
+
+  @override
   Widget build(BuildContext context) {
+    const double fade = LachesisFormScaffold.fade;
     final bool keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
     final double below = keyboard ? LachesisSpace.lg : systemNavBarInset(context) + LachesisSpace.lg;
-    return LachesisScaffold(
-      header: LachesisHeader(
-        title: title,
-        subtitle: subtitle,
-        onBack: onClose,
-        backIcon: Icons.close_rounded,
-        backLabel: 'Close',
-        actions: headerActions,
-      ),
-      body: Column(
-        children: <Widget>[
-          Expanded(
-            child: Stack(
-              children: <Widget>[
-                ListView(
-                  controller: controller,
-                  padding: const EdgeInsets.fromLTRB(LachesisSpace.screenMargin, 0, LachesisSpace.screenMargin, fade + LachesisSpace.sm),
-                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                  children: <Widget>[LachesisScaffold.gap(), ...children],
-                ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  height: fade,
-                  child: const BottomFade(),
-                ),
-              ],
-            ),
+    return Column(
+      children: <Widget>[
+        Expanded(
+          child: Stack(
+            children: <Widget>[
+              ListView(
+                controller: controller,
+                padding: const EdgeInsets.fromLTRB(LachesisSpace.screenMargin, 0, LachesisSpace.screenMargin, fade + LachesisSpace.sm),
+                keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                children: children,
+              ),
+              const Positioned(left: 0, right: 0, bottom: 0, height: fade, child: BottomFade()),
+            ],
           ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(LachesisSpace.screenMargin, 0, LachesisSpace.screenMargin, below),
-            child: Row(
-              spacing: LachesisSpace.md,
-              children: <Widget>[
-                if (secondary != null) Expanded(child: secondary!),
-                Expanded(
-                  child: AppButton(label: submitLabel, icon: submitIcon, onPressed: onSubmit, isLoading: isLoading, fullWidth: true),
-                ),
-              ],
-            ),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(LachesisSpace.screenMargin, 0, LachesisSpace.screenMargin, below),
+          child: Row(
+            spacing: LachesisSpace.md,
+            children: <Widget>[
+              if (secondary != null) Expanded(child: secondary!),
+              Expanded(
+                child: AppButton(label: submitLabel, icon: submitIcon, onPressed: onSubmit, isLoading: isLoading, fullWidth: true),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }

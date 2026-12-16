@@ -136,6 +136,41 @@ void main() {
       });
     }
 
+    testWidgets('steps stay put, and back keeps what was typed', (t) async {
+      await open(t);
+      await _show(t, env, const NewTrackerScreen());
+      final bar = t.getTopLeft(find.text('2 · Kind'));
+      await t.tap(find.text('Start from scratch'));
+      await _wait(t);
+      expect(t.getTopLeft(find.text('2 · Kind')), bar);
+      await t.tap(find.text('Next'));
+      await _wait(t);
+      expect(t.getTopLeft(find.text('2 · Kind')), bar);
+      await t.enterText(find.byType(TextField).first, 'Pulse');
+      await t.tap(find.text('Back'));
+      await _wait(t);
+      expect(find.text('Moment log'), findsOneWidget);
+      await t.tap(find.text('Next'));
+      await _wait(t);
+      expect(find.text('Pulse'), findsOneWidget);
+      _clean(t);
+    });
+
+    testWidgets('from scratch after a preset starts empty', (t) async {
+      await open(t);
+      await _show(t, env, const NewTrackerScreen());
+      final n = env.container.read(builderProvider(-1).notifier);
+      n.usePreset((await t.runAsync(() => env.container.read(presetsProvider.future)))!.first);
+      n.back();
+      expect(env.read(builderProvider(-1)).step, 0);
+      n.goKind();
+      expect(env.read(builderProvider(-1)).name, '');
+      n.pickKind(TrackerKind.counter);
+      n.back();
+      expect(env.read(builderProvider(-1)).step, 1);
+      await t.pumpWidget(const SizedBox());
+    });
+
     for (final type in FieldType.values.where((e) => e != FieldType.calculated)) {
       testWidgets('field editor ${type.name}', (t) async {
         await open(t);

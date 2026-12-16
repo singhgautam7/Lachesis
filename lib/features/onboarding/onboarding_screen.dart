@@ -10,6 +10,7 @@ import '../../core/theme/typography.dart';
 import '../../core/units/units.dart';
 import '../../shared/widgets/widgets.dart';
 import '../settings/ripple_tap.dart';
+import 'intro_art.dart';
 
 /// First run: three intro pages, a page for name, units and theme, then how to start.
 class OnboardingScreen extends ConsumerStatefulWidget {
@@ -96,17 +97,17 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   _Intro(
                     title: 'Measure what matters',
                     body: 'Weight, waist, progress photos. Every entry is a mark on a thread, and the marks show the shape.',
-                    art: const _ThreadArt(knots: [0, 25, 50, 75, 100], labels: ['75.5', '74.6', '73.9', '73.1', '72.4']),
+                    art: ChartArt(active: _i == 0),
                   ),
                   _Intro(
                     title: 'And the moments between',
                     body: 'The last haircut, a first date, the day you stopped. Lachesis counts the days and learns the gaps.',
-                    art: const _ThreadArt(knots: [5, 36, 70, 95], labels: ['24 d', '26 d', '23 d', 'in 3 d']),
+                    art: CalendarArt(active: _i == 1),
                   ),
-                  const _Intro(
+                  _Intro(
                     title: 'Count it, or count down',
                     body: 'One tap for every glass or cigarette. Days until the trip, the exam, the passport renewal.',
-                    art: _CountArt(),
+                    art: CountArt(active: _i == 2),
                   ),
                   _YourWay(name: _name),
                   _Start(onPick: _finish),
@@ -193,92 +194,6 @@ class _Intro extends StatelessWidget {
           Text(body, style: LachesisType.body.copyWith(color: c.onSurfaceVariant)),
         ],
       ),
-    );
-  }
-}
-
-class _ThreadArt extends StatelessWidget {
-  const _ThreadArt({required this.knots, required this.labels});
-
-  final List<double> knots;
-  final List<String> labels;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.scheme;
-    return LayoutBuilder(builder: (context, box) {
-      final w = box.maxWidth - 24;
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ThreadProgress(percent: knots.last, knots: knots.sublist(0, knots.length - 1)),
-          const SizedBox(height: LachesisSpace.sm),
-          SizedBox(
-            height: 20,
-            child: Stack(
-              children: [
-                for (var i = 0; i < knots.length; i++)
-                  Positioned(
-                    left: 12 + w * knots[i] / 100 - 24,
-                    width: 48,
-                    child: Text(
-                      labels[i],
-                      textAlign: TextAlign.center,
-                      maxLines: 1,
-                      style: LachesisType.small.copyWith(
-                        color: i == knots.length - 1 ? c.tertiary : c.onSurfaceVariant,
-                        fontWeight: i == knots.length - 1 ? FontWeight.w600 : FontWeight.w400,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      );
-    });
-  }
-}
-
-class _CountArt extends StatelessWidget {
-  const _CountArt();
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.scheme;
-    Widget card(String label, Widget big, Widget? foot) => Expanded(
-          child: LachesisCard(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label.toUpperCase(), style: LachesisType.label.copyWith(color: c.onSurfaceVariant)),
-                const SizedBox(height: LachesisSpace.xs),
-                big,
-                if (foot != null) ...[const SizedBox(height: LachesisSpace.sm), foot],
-              ],
-            ),
-          ),
-        );
-    final bigStyle = LachesisType.hero(36);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        card(
-          'Water',
-          Text.rich(TextSpan(children: [
-            TextSpan(text: '5', style: bigStyle.copyWith(color: c.onSurface)),
-            TextSpan(text: ' / 8', style: LachesisType.body.copyWith(color: c.onSurfaceVariant)),
-          ])),
-          AppIconButton(icon: Icons.add_rounded, glyphSize: 22, kind: AppIconButtonKind.filled, semanticLabel: 'Example', onPressed: () {}),
-        ),
-        const SizedBox(width: LachesisSpace.md),
-        card(
-          'Goa trip',
-          Text('12', style: bigStyle.copyWith(color: c.onSurface)),
-          Text('days to go', style: LachesisType.bodySmall.copyWith(color: c.onSurfaceVariant)),
-        ),
-      ],
     );
   }
 }

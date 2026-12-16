@@ -132,6 +132,7 @@ void main() {
     'insights': (_) => const InsightsScreen(),
     'reminders': (id) => RemindersScreen(trackerId: id),
     'widgets': (_) => const WidgetsScreen(),
+    'widget options': (_) => const WidgetConfigurator(kind: 'since'),
   };
 
   for (final e in screens.entries) {

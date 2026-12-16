@@ -199,7 +199,7 @@ class _FieldInputState extends State<FieldInput> {
             if (p == null || !mounted) return;
             var at = p;
             if (cfg.withTime) {
-              final t = await showTimePickerSheet(this.context, initial: TimeOfDay.fromDateTime(d ?? now));
+              final t = await showTimePicker(context: this.context, initialTime: TimeOfDay.fromDateTime(d ?? now));
               if (t == null || !mounted) return;
               at = DateTime(p.year, p.month, p.day, t.hour, t.minute);
             }

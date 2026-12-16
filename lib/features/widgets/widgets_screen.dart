@@ -2,26 +2,145 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/data/providers.dart';
 import '../../core/model/tracker.dart';
 import '../../core/services/native_bridge.dart';
-import '../../core/theme/tokens.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/utils/insets.dart';
 import '../../shared/widgets/widgets.dart';
 import '../help/guides.dart';
 import 'widget_preview.dart';
 
-/// Add a widget: pick the options, watch the preview, pin it.
-class WidgetsScreen extends StatelessWidget {
+/// What each kind is for, under its name in the gallery.
+const _blurbs = {
+  'counter': 'Add one without opening the app',
+  'since': 'Days since the last time, and when it is due',
+  'countdown': 'Days left until a date',
+  'latest': 'The newest value and its trend',
+  'due': 'The next things across all trackers',
+};
+
+/// The tracker a widget shows until you choose one: the first that fits and is not locked.
+Tracker? _firstFor(String kind, List<Tracker> all) {
+  final fits = kWidgetKinds.firstWhere((k) => k.$1 == kind).$3;
+  return all.where((t) => fits.contains(t.kind) && !t.isLocked).firstOrNull;
+}
+
+String _configJson(String kind, int? tracker, String style, bool thread) =>
+    jsonEncode({'kind': kind, 'trackerId': kind == 'due' ? null : tracker, 'style': style, 'thread': thread});
+
+Future<void> _pin(BuildContext context, String kind, String json) async {
+  if (!await NativeBridge.pinWidget(kind, json) && context.mounted) {
+    showLachesisSnackBar(
+      context,
+      'Your launcher did not take it. Add it from the home screen widget list instead.',
+      isError: true,
+    );
+  }
+}
+
+/// Kuber's widget gallery: every widget with your own numbers in it. Plus places it, the card
+/// opens its options.
+class WidgetsScreen extends ConsumerWidget {
   const WidgetsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => const WidgetConfigurator();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final all = ref.watch(trackersProvider).valueOrNull ?? const <Tracker>[];
+    final c = Theme.of(context).colorScheme;
+    return LachesisScaffold(
+      header: LachesisHeader(
+        title: 'Widgets',
+        onBack: () => Navigator.of(context).maybePop(),
+        actions: const [OverflowButton(help: widgetsGuide)],
+      ),
+      body: ListView.separated(
+        padding: EdgeInsets.fromLTRB(LachesisSpace.screenMargin, 0, LachesisSpace.screenMargin, systemNavBarInset(context) + LachesisSpace.xl),
+        itemCount: kWidgetKinds.length + 1,
+        separatorBuilder: (_, i) => SizedBox(height: i == 0 ? 0 : LachesisSpace.lg),
+        itemBuilder: (context, i) {
+          if (i == 0) return LachesisScaffold.gap();
+          final (kind, label, _) = kWidgetKinds[i - 1];
+          final tracker = _firstFor(kind, all);
+          final ready = kind == 'due' || tracker != null;
+          void open() => context.push('/widgets/$kind');
+          return LachesisCard(
+            padding: const EdgeInsets.all(LachesisSpace.md),
+            onTap: open,
+            child: Column(
+              children: [
+                _Wall(child: WidgetPreview(kind: kind, trackerId: tracker?.id, style: 'surface', thread: true, wide: true)),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(LachesisSpace.xs, LachesisSpace.md, 0, 0),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(label, style: LachesisType.title.copyWith(color: c.onSurface)),
+                            Text(
+                              ready ? _blurbs[kind]! : 'Needs a tracker that fits',
+                              style: LachesisType.bodySmall.copyWith(color: c.onSurfaceVariant),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: LachesisSpace.md),
+                      AppIconButton(
+                        icon: Icons.add_rounded,
+                        kind: AppIconButtonKind.tonal,
+                        semanticLabel: 'Add $label to home screen',
+                        onPressed: ready ? () => _pin(context, kind, _configJson(kind, tracker?.id, 'surface', true)) : null,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
 }
 
-/// The one configurator. Without [widgetId] it pins a new widget. With one (the launcher opened
-/// it, in a second engine) the kind is fixed, Save stores the options and the bridge finishes.
+/// The backdrop of a preview: a soft wallpaper in the theme's colours.
+class _Wall extends StatelessWidget {
+  const _Wall({required this.child, this.height});
+
+  final Widget child;
+  final double? height;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Theme.of(context).colorScheme;
+    return Container(
+      height: height,
+      width: double.infinity,
+      alignment: Alignment.center,
+      padding: const EdgeInsets.all(LachesisSpace.lg),
+      decoration: BoxDecoration(
+        borderRadius: LachesisShape.largeR,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [c.primaryContainer, c.surfaceContainerHighest],
+        ),
+      ),
+      // A picture of a widget of fixed size, so large text must not grow it.
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: 1.15,
+        child: RepaintBoundary(child: FittedBox(fit: BoxFit.scaleDown, child: child)),
+      ),
+    );
+  }
+}
+
+/// The options of one [kind]. Without [widgetId] it pins a new widget. With one (the launcher
+/// opened it, in a second engine) Save stores the options and the bridge finishes.
 class WidgetConfigurator extends ConsumerStatefulWidget {
   const WidgetConfigurator({
     this.widgetId,
@@ -42,19 +161,14 @@ class WidgetConfigurator extends ConsumerStatefulWidget {
 }
 
 class _WidgetConfiguratorState extends ConsumerState<WidgetConfigurator> {
-  late String _kind = widget.kind;
+  String get _kind => widget.kind;
   late int? _tracker = widget.trackerId;
   late String _style = widget.style;
   late bool _thread = widget.thread;
   bool _wide = true;
   bool get _placed => widget.widgetId != null;
 
-  String _json(int? tracker) => jsonEncode({
-    'kind': _kind,
-    'trackerId': _kind == 'due' ? null : tracker,
-    'style': _style,
-    'thread': _thread,
-  });
+  String _json(int? tracker) => _configJson(_kind, tracker, _style, _thread);
 
   Future<void> _close() async {
     if (_placed) {
@@ -68,12 +182,8 @@ class _WidgetConfiguratorState extends ConsumerState<WidgetConfigurator> {
     if (_placed) {
       await NativeBridge.saveWidgetConfig(widget.widgetId!, _json(tracker));
       await NativeBridge.finishWidgetConfig(true);
-    } else if (!await NativeBridge.pinWidget(_kind, _json(tracker)) && mounted) {
-      showLachesisSnackBar(
-        context,
-        'Your launcher did not take it. Add it from the home screen widget list instead.',
-        isError: true,
-      );
+    } else {
+      await _pin(context, _kind, _json(tracker));
     }
   }
 
@@ -106,14 +216,13 @@ class _WidgetConfiguratorState extends ConsumerState<WidgetConfigurator> {
 
   @override
   Widget build(BuildContext context) {
-    final s = Theme.of(context).colorScheme;
     final kinds = kWidgetKinds.firstWhere((k) => k.$1 == _kind).$3;
     final all = ref.watch(trackersProvider).valueOrNull ?? const <Tracker>[];
     final options = [
       for (final t in all)
         if (kinds.contains(t.kind)) t,
     ];
-    final chosen = options.where((t) => t.id == _tracker).firstOrNull ?? options.where((t) => !t.isLocked).firstOrNull;
+    final chosen = options.where((t) => t.id == _tracker).firstOrNull ?? _firstFor(_kind, all);
     final needsTracker = _kind != 'due';
     final bottom = systemNavBarInset(context) + LachesisSpace.lg;
     return PopScope(
@@ -123,10 +232,10 @@ class _WidgetConfiguratorState extends ConsumerState<WidgetConfigurator> {
       },
       child: LachesisScaffold(
         header: LachesisHeader(
-          title: 'Widget',
+          title: kWidgetKinds.firstWhere((k) => k.$1 == _kind).$2,
           onBack: _close,
-          backIcon: Icons.close_rounded,
-          backLabel: 'Close',
+          backIcon: _placed ? Icons.close_rounded : Icons.arrow_back_rounded,
+          backLabel: _placed ? 'Close' : 'Back',
           actions: const [OverflowButton(help: widgetsGuide)],
         ),
         body: Stack(
@@ -140,56 +249,10 @@ class _WidgetConfiguratorState extends ConsumerState<WidgetConfigurator> {
                   ),
                   sliver: SliverList.list(
                     children: [
-                      Container(
-                        height: 210,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(
-                            LachesisShape.extraLarge,
-                          ),
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [
-                              s.surfaceContainerHighest,
-                              s.surfaceContainerLow,
-                            ],
-                          ),
-                        ),
-                        child: RepaintBoundary(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: WidgetPreview(
-                              kind: _kind,
-                              trackerId: chosen?.id,
-                              style: _style,
-                              thread: _thread,
-                              wide: _wide,
-                            ),
-                          ),
-                        ),
+                      _Wall(
+                        height: 232,
+                        child: WidgetPreview(kind: _kind, trackerId: chosen?.id, style: _style, thread: _thread, wide: _wide),
                       ),
-                      if (!_placed) ...[
-                        const SizedBox(height: LachesisSpace.xl),
-                        const SectionHeader(label: 'Type'),
-                        _Clamped(
-                          child: Wrap(
-                            spacing: LachesisSpace.sm,
-                            runSpacing: LachesisSpace.sm,
-                            children: [
-                              for (final k in kWidgetKinds)
-                                LachesisChip(
-                                  label: k.$2,
-                                  selected: k.$1 == _kind,
-                                  onTap: () => setState(() {
-                                    _kind = k.$1;
-                                    _tracker = null;
-                                  }),
-                                ),
-                            ],
-                          ),
-                        ),
-                      ],
                       if (needsTracker) ...[
                         const SizedBox(height: LachesisSpace.xl),
                         PickerField(
@@ -233,8 +296,8 @@ class _WidgetConfiguratorState extends ConsumerState<WidgetConfigurator> {
                         LachesisGroup(
                           children: [
                             SwitchRow(
-                              title: 'Show the thread',
-                              subtitle: 'A line under the number',
+                              title: 'Show the progress line',
+                              subtitle: 'On the wide size, under the number',
                               value: _thread,
                               onChanged: (v) => setState(() => _thread = v),
                             ),

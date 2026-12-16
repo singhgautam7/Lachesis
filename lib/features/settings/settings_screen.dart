@@ -2,176 +2,117 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../core/motion/motion.dart';
-import '../../core/services/native_bridge.dart';
 import '../../core/services/settings.dart';
-import '../../core/theme/colors.dart';
-import '../../core/theme/tokens.dart';
-import '../../core/theme/typography.dart';
+import '../../core/theme/app_theme.dart';
 import '../../core/units/units.dart';
+import '../../core/utils/day.dart';
+import '../../core/utils/formatters.dart';
 import '../../shared/widgets/widgets.dart';
-import '../lock/auth.dart';
-import '../lock/lock_host.dart';
+import '../home/home_providers.dart';
 import 'photo_storage_screen.dart';
-import 'ripple_tap.dart';
+import 'settings_pages.dart';
 
-/// Look, units, photos, reminders, privacy.
+/// Kuber's settings: a short list of pages, each row saying what is set inside.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = ref.watch(settingsProvider);
-    final n = ref.read(settingsProvider.notifier);
-    final c = context.scheme;
     final photos = ref.watch(photoStatsProvider).valueOrNull;
+    final c = context.scheme;
 
-    Future<void> setLock(bool on) async {
-      final ok = await holdLock(() => authenticate(on ? 'Turn on app lock' : 'Turn off app lock'));
-      if (!context.mounted) return;
-      if (!ok) {
-        final m = authFailureMessage;
-        if (m != null) showLachesisSnackBar(context, m, isError: true);
-        return;
-      }
-      await n.setAppLock(on);
-      ref.read(appLockedProvider.notifier).state = false;
-    }
+    LachesisRow row(IconData icon, String title, String? sub, String route) =>
+        LachesisRow(leading: IconTile(icon), title: title, subtitle: sub, chevron: true, onTap: () => context.push(route));
 
-    return LachesisScaffold(
-      header: LachesisHeader(title: 'Settings', onBack: () => context.pop()),
-      body: ListView(
-        padding: EdgeInsets.fromLTRB(LachesisSpace.screenMargin, 0, LachesisSpace.screenMargin, LachesisSpace.xl + MediaQuery.viewPaddingOf(context).bottom),
-        children: [
-          LachesisScaffold.gap(),
-          const SectionHeader(label: 'You'),
-          LachesisGroup(children: [
-            LachesisRow(
-              leading: const IconTile(Icons.person_outline_rounded),
-              title: 'Your name',
-              subtitle: s.userName.isEmpty ? 'Not set' : s.userName,
-              chevron: true,
-              onTap: () => _editName(context, s.userName, n.setUserName),
-            ),
-          ]),
-          const SizedBox(height: LachesisSpace.xl),
-          const SectionHeader(label: 'Look'),
-          RippleTap(
-            builder: (pos) => LachesisCard(
-              padding: EdgeInsets.zero,
-              child: Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('THEME', style: LachesisType.label.copyWith(color: c.onSurfaceVariant)),
-                        const SizedBox(height: LachesisSpace.sm),
-                        SegmentedToggle<ThemeMode>(
-                          options: const [(ThemeMode.light, 'Light'), (ThemeMode.dark, 'Dark'), (ThemeMode.system, 'System')],
-                          selected: s.themeMode,
-                          onChanged: (m) => ThemeRipple.of(context).run(pos(), () => n.setThemeMode(m)),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Divider(height: 1, color: c.outlineVariant),
-                  SwitchRow(
-                    leading: const IconTile(Icons.dark_mode_outlined),
-                    title: 'Pure black',
-                    subtitle: 'Black background in dark theme',
-                    value: s.pureBlack,
-                    onChanged: (v) => ThemeRipple.of(context).run(pos(), () => n.setPureBlack(v)),
-                  ),
-                  Divider(height: 1, color: c.outlineVariant),
-                  SwitchRow(
-                    leading: const IconTile(Icons.animation_rounded),
-                    title: 'Reduce motion',
-                    subtitle: 'Cross-fades instead of movement',
-                    value: s.reduceMotion,
-                    onChanged: n.setReduceMotion,
-                  ),
-                ],
-              ),
+    return SettingsPage(title: 'Settings', children: [
+      SettingsBlock(title: 'Profile', children: [
+        LachesisRow(
+          leading: const IconTile(Icons.person_outline_rounded),
+          title: 'Your name',
+          trailing: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 120),
+            child: Text(
+              s.userName.isEmpty ? 'Not set' : s.userName,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: LachesisType.bodySmall.copyWith(color: c.onSurfaceVariant),
             ),
           ),
-          const SizedBox(height: LachesisSpace.xl),
-          const SectionHeader(label: 'Units'),
-          LachesisCard(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SegmentedToggle<UnitSystem>(
-                  options: const [(UnitSystem.metric, 'Metric'), (UnitSystem.imperial, 'Imperial')],
-                  selected: s.unitSystem,
-                  onChanged: n.setUnitSystem,
-                ),
-                const SizedBox(height: LachesisSpace.sm),
-                Text('Changes how values show. Saved values are not converted.', style: LachesisType.caption.copyWith(color: c.onSurfaceVariant)),
-              ],
-            ),
+          chevron: true,
+          onTap: () => showLachesisSheet<void>(
+            context: context,
+            title: 'Your name',
+            builder: (_) => _NameEditor(name: s.userName, onSave: ref.read(settingsProvider.notifier).setUserName),
           ),
-          const SizedBox(height: LachesisSpace.xl),
-          const SectionHeader(label: 'Photos'),
-          LachesisGroup(children: [
-            SwitchRow(
-              leading: const IconTile(Icons.high_quality_outlined),
-              title: 'Keep original photos',
-              subtitle: s.keepOriginals ? 'On: photos are kept as taken' : 'Off: compressed to about 400 KB each',
-              value: s.keepOriginals,
-              onChanged: n.setKeepOriginals,
-            ),
-            LachesisRow(
-              leading: const IconTile(Icons.photo_library_outlined),
-              title: 'Photo storage',
-              subtitle: photos == null ? null : '${photos.count} ${photos.count == 1 ? 'photo' : 'photos'} · ${formatBytes(photos.bytes)}',
-              chevron: true,
-              onTap: () => context.push('/settings/photos'),
-            ),
-          ]),
-          const SizedBox(height: LachesisSpace.xl),
-          const SectionHeader(label: 'Reminders'),
-          LachesisGroup(children: [
-            LachesisRow(leading: const IconTile(Icons.music_note_outlined), title: 'Reminder sound', subtitle: 'Set in Android settings', chevron: true, onTap: NativeBridge.openReminderSound),
-            SwitchRow(leading: const IconTile(Icons.vibration_rounded), title: 'Vibrate', value: s.vibrate, onChanged: n.setVibrate),
-          ]),
-          const SizedBox(height: LachesisSpace.xl),
-          const SectionHeader(label: 'Privacy'),
-          LachesisGroup(children: [
-            SwitchRow(
-              leading: const IconTile(Icons.fingerprint_rounded),
-              title: 'App lock',
-              subtitle: 'Fingerprint, face or PIN each time Lachesis opens',
-              value: s.appLock,
-              onChanged: setLock,
-            ),
-            SwitchRow(
-              leading: const IconTile(Icons.visibility_off_outlined),
-              title: 'Hide values in recents',
-              subtitle: 'Hides the app switcher preview',
-              value: s.hideInRecents,
-              onChanged: n.setHideInRecents,
-            ),
-          ]),
-        ],
-      ),
-    );
+        ),
+      ]),
+      SettingsBlock(title: 'Make it yours', children: [
+        row(Icons.palette_outlined, 'Look and feel', '${themeName(s)} theme, motion', '/settings/look'),
+        row(Icons.tune_rounded, 'Preferences', '${s.unitSystem == UnitSystem.metric ? 'Metric' : 'Imperial'} units, photo quality', '/settings/preferences'),
+        row(Icons.notifications_outlined, 'Reminders', s.vibrate ? 'Sound, vibration on' : 'Sound, vibration off', '/settings/reminders'),
+      ]),
+      SettingsBlock(title: 'Safe and private', children: [
+        row(Icons.shield_outlined, 'Privacy and security', s.appLock ? 'App lock on' : 'App lock off', '/settings/security'),
+      ]),
+      SettingsBlock(title: 'Data', children: [
+        row(
+          Icons.cloud_sync_rounded,
+          'Backup & restore',
+          s.lastBackup == null ? 'No backup yet' : 'Last backup: ${relativeDay(dayOf(s.lastBackup!), ref.watch(todayProvider))}',
+          '/backup',
+        ),
+        row(
+          Icons.photo_library_outlined,
+          'Photo storage',
+          photos == null ? null : '${photos.count} ${photos.count == 1 ? 'photo' : 'photos'} · ${formatBytes(photos.bytes)}',
+          '/settings/photos',
+        ),
+        row(Icons.science_outlined, 'Sample data', 'Load or remove example trackers', '/sample'),
+      ]),
+    ]);
   }
 }
 
-Future<void> _editName(BuildContext context, String name, Future<void> Function(String) save) async {
-  final ctl = TextEditingController(text: name);
-  final v = await showLachesisDialog<String>(
-    context: context,
-    title: 'Your name',
-    content: LachesisField(controller: ctl, hint: 'Optional', autofocus: true, textCapitalization: TextCapitalization.words),
-    actions: (c) => [
-      AppButton(label: 'Cancel', type: AppButtonType.text, medium: true, onPressed: () => Navigator.of(c).pop()),
-      AppButton(label: 'Save', medium: true, onPressed: () => Navigator.of(c).pop(ctl.text)),
+class _NameEditor extends StatefulWidget {
+  const _NameEditor({required this.name, required this.onSave});
+
+  final String name;
+  final Future<void> Function(String) onSave;
+
+  @override
+  State<_NameEditor> createState() => _NameEditorState();
+}
+
+class _NameEditorState extends State<_NameEditor> {
+  late final _ctl = TextEditingController(text: widget.name);
+
+  @override
+  void dispose() {
+    _ctl.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    widget.onSave(_ctl.text);
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      LachesisField(
+        controller: _ctl,
+        hint: 'Optional',
+        autofocus: true,
+        maxLength: 24,
+        textCapitalization: TextCapitalization.words,
+        textInputAction: TextInputAction.done,
+        onSubmitted: (_) => _save(),
+      ),
+      const SizedBox(height: LachesisSpace.lg),
+      AppButton(label: 'Save', fullWidth: true, onPressed: _save),
     ],
   );
-  ctl.dispose();
-  if (v != null) await save(v);
 }

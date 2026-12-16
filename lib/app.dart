@@ -57,6 +57,7 @@ class _LachesisAppState extends ConsumerState<LachesisApp> with WidgetsBindingOb
     if (state != AppLifecycleState.resumed || widget.isWidgetConfig) return;
     _drainInbox();
     ref.invalidate(firedTodayProvider);
+    if (ref.read(settingsProvider).wallpaper) ref.read(settingsProvider.notifier).refreshWallpaper();
     _checkDay();
     _armMidnight();
   }
@@ -92,7 +93,7 @@ class _LachesisAppState extends ConsumerState<LachesisApp> with WidgetsBindingOb
   @override
   Widget build(BuildContext context) {
     final mode = ref.watch(settingsProvider.select((s) => s.themeMode));
-    final black = ref.watch(settingsProvider.select((s) => s.pureBlack));
+    final look = ref.watch(settingsProvider.select((s) => s.look));
     ref.listen(settingsProvider.select((s) => s.reduceMotion), (_, v) => ref.read(reduceMotionProvider.notifier).state = v);
     ref.listen(settingsProvider.select((s) => s.vibrate), (_, v) => LachesisHaptics.enabled = v);
     if (!widget.isWidgetConfig) {
@@ -102,8 +103,8 @@ class _LachesisAppState extends ConsumerState<LachesisApp> with WidgetsBindingOb
     return MaterialApp.router(
       title: 'Lachesis',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light,
-      darkTheme: black ? AppTheme.pureBlack : AppTheme.dark,
+      theme: AppTheme.of(look, Brightness.light),
+      darkTheme: AppTheme.of(look, Brightness.dark),
       themeMode: mode,
       // The ripple reveals the new theme, so there is no fade underneath it.
       themeAnimationDuration: Duration.zero,

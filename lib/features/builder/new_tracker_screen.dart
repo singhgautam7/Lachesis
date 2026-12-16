@@ -74,19 +74,19 @@ class _NewTrackerScreenState extends ConsumerState<NewTrackerScreen> {
     final step = ref.watch(builderProvider(_id).select((s) => s.step));
     final forward = step >= _prev;
     _prev = step;
+    final kind = ref.watch(builderProvider(_id).select((s) => s.kind));
     final level = LachesisMotion.levelOf(context);
+    final back = AppButton(label: 'Back', type: AppButtonType.outline, fullWidth: true, onPressed: _busy ? null : _back);
     final Widget page = switch (step) {
-      0 => _PresetsStep(key: const ValueKey(0), onClose: _exit, onBlank: _n.goKind),
-      1 => _KindStep(key: const ValueKey(1), onClose: _exit, onNext: _n.pickKind),
-      _ => LachesisFormScaffold(
+      0 => _PresetsStep(key: const ValueKey(0), onBlank: _n.goKind),
+      1 => _KindStep(key: const ValueKey(1), initial: kind, back: back, onNext: _n.pickKind),
+      _ => LachesisFormBody(
           key: const ValueKey(2),
-          title: 'New tracker',
-          onClose: _exit,
-          headerActions: [OverflowButton(help: kindGuides[ref.watch(builderProvider(_id).select((s) => s.kind))])],
           submitLabel: 'Create tracker',
           isLoading: _busy,
           onSubmit: _busy ? null : _create,
-          children: [const _Steps(2), ...trackerFormChildren(_id)],
+          secondary: back,
+          children: trackerFormChildren(_id),
         ),
     };
     return PopScope(
@@ -94,34 +94,56 @@ class _NewTrackerScreenState extends ConsumerState<NewTrackerScreen> {
       onPopInvokedWithResult: (did, _) {
         if (!did) _back();
       },
-      child: Scaffold(
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        body: AnimatedSwitcher(
-          duration: level == MotionLevel.off ? Duration.zero : LachesisMotion.tabSlide,
-          switchInCurve: LachesisMotion.decelerate,
-          switchOutCurve: Curves.easeIn,
-          transitionBuilder: (child, anim) {
-            final incoming = child.key == ValueKey(step);
-            final dx = level == MotionLevel.expressive ? 0.08 : 0.0;
-            final offset = Tween<Offset>(begin: Offset(incoming == forward ? dx : -dx, 0), end: Offset.zero).animate(anim);
-            return FadeTransition(opacity: anim, child: SlideTransition(position: offset, child: child));
-          },
-          child: page,
+      child: LachesisScaffold(
+        header: LachesisHeader(
+          title: 'New tracker',
+          onBack: step == 0 ? _exit : _back,
+          backIcon: step == 0 ? Icons.close_rounded : Icons.arrow_back_rounded,
+          backLabel: step == 0 ? 'Close' : 'Back',
+          actions: [OverflowButton(help: step == 2 ? kindGuides[kind] : newTrackerGuide)],
         ),
+        // The header and the steps stay where they are. Only what is under them changes.
+        body: Column(children: [
+          LachesisScaffold.gap(),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: LachesisSpace.screenMargin), child: _Steps(step)),
+          Expanded(
+            child: NotificationListener<ScrollNotification>(
+              onNotification: (_) => true,
+              child: ClipRect(
+                child: AnimatedSwitcher(
+                  duration: level == MotionLevel.off ? Duration.zero : LachesisMotion.tabSlide,
+                  switchInCurve: const Interval(0.3, 1, curve: LachesisMotion.decelerate),
+                  switchOutCurve: const Interval(0.65, 1),
+                  transitionBuilder: (child, anim) {
+                    final incoming = child.key == ValueKey(step);
+                    final dx = level == MotionLevel.expressive ? 0.12 : 0.0;
+                    final offset = Tween<Offset>(begin: Offset(incoming == forward ? dx : -dx, 0), end: Offset.zero).animate(anim);
+                    return FadeTransition(opacity: anim, child: SlideTransition(position: offset, child: child));
+                  },
+                  child: page,
+                ),
+              ),
+            ),
+          ),
+        ]),
       ),
     );
   }
 }
 
+/// Where you are: three bars that fill as the steps go by.
 class _Steps extends StatelessWidget {
   const _Steps(this.active);
   final int active;
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Row(spacing: 6, children: [
+    return Semantics(
+      label: 'Step ${active + 1} of 3',
+      excludeSemantics: true,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 16),
+        child: Row(spacing: 6, children: [
         for (final (i, s) in ['Start from', 'Kind', 'Fields'].indexed)
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 6, children: [
@@ -133,26 +155,23 @@ class _Steps extends StatelessWidget {
               Text('${i + 1} · $s', maxLines: 1, overflow: TextOverflow.ellipsis, style: LachesisType.label.copyWith(letterSpacing: 0, color: i == active ? c.onSurface : c.onSurfaceVariant)),
             ]),
           ),
-      ]),
+        ]),
+      ),
     );
   }
 }
 
 class _PresetsStep extends ConsumerWidget {
-  const _PresetsStep({required this.onClose, required this.onBlank, super.key});
-  final VoidCallback onClose, onBlank;
+  const _PresetsStep({required this.onBlank, super.key});
+  final VoidCallback onBlank;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = Theme.of(context).colorScheme;
     final presets = ref.watch(presetsProvider).valueOrNull ?? const <Preset>[];
-    return LachesisScaffold(
-      header: LachesisHeader(title: 'New tracker', onBack: onClose, backIcon: Icons.close_rounded, backLabel: 'Close', actions: const [OverflowButton(help: newTrackerGuide)]),
-      body: ListView(
+    return ListView(
         padding: EdgeInsets.fromLTRB(LachesisSpace.screenMargin, 0, LachesisSpace.screenMargin, systemNavBarInset(context) + 24),
         children: [
-          LachesisScaffold.gap(),
-          const _Steps(0),
           LachesisCard(
             onTap: onBlank,
             child: Row(spacing: 16, children: [
@@ -184,8 +203,7 @@ class _PresetsStep extends ConsumerWidget {
             ],
           ),
         ],
-      ),
-    );
+      );
   }
 
   Future<void> _preview(BuildContext context, WidgetRef ref, Preset p) async {
@@ -236,29 +254,27 @@ const _kindBlurb = <TrackerKind, (String, String)>{
 };
 
 class _KindStep extends StatefulWidget {
-  const _KindStep({required this.onClose, required this.onNext, super.key});
-  final VoidCallback onClose;
+  const _KindStep({required this.initial, required this.back, required this.onNext, super.key});
+  final TrackerKind? initial;
+  final Widget back;
   final ValueChanged<TrackerKind> onNext;
   @override
   State<_KindStep> createState() => _KindStepState();
 }
 
 class _KindStepState extends State<_KindStep> {
-  TrackerKind _sel = TrackerKind.log;
+  late TrackerKind _sel = widget.initial ?? TrackerKind.log;
 
   @override
   Widget build(BuildContext context) {
     final c = Theme.of(context).colorScheme;
     final level = LachesisMotion.levelOf(context);
     final kinds = TrackerKind.values;
-    return LachesisFormScaffold(
-      title: 'New tracker',
-      onClose: widget.onClose,
-      headerActions: [OverflowButton(help: kindGuides[_sel])],
+    return LachesisFormBody(
+      secondary: widget.back,
       submitLabel: 'Next',
       onSubmit: () => widget.onNext(_sel),
       children: [
-        const _Steps(1),
         Column(spacing: 2, children: [
           for (final (i, k) in kinds.indexed)
             Pressable(

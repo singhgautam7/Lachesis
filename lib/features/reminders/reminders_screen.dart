@@ -394,9 +394,9 @@ class _ReminderSheetState extends State<_ReminderSheet> {
       (int.tryParse(c.text) ?? fallback).clamp(lo, hi);
 
   Future<void> _pickTime() async {
-    final t = await showTimePickerSheet(
-      context,
-      initial: TimeOfDay(hour: _minute ~/ 60, minute: _minute % 60),
+    final t = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: _minute ~/ 60, minute: _minute % 60),
     );
     if (t != null) setState(() => _minute = t.hour * 60 + t.minute);
   }
