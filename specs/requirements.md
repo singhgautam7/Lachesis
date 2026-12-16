@@ -76,7 +76,7 @@ Numbers in brackets are design screens.
 - Archived and locked trackers are left out of Insights. In the calendar a locked tracker shows as "Locked".
 
 ## 13. Share card (26)
-- Four styles, 4:5. Choose what to show: dates, name, app name. Share or save.
+- Six designs (thread, waves, reel, sunrise, the last 14 weeks, trend) in four colours, 4:5. The last two draw the tracker's own data and show only when there is some. Choose what to show: dates, name, app name. Share or save.
 - Sharing a locked tracker needs it unlocked first.
 
 ## 14. Widgets (30, 35)

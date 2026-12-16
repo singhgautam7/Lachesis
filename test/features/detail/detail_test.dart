@@ -105,7 +105,7 @@ void main() {
         expect(find.text('Two photos needed'), findsOneWidget);
         clean(t);
       });
-      for (final style in ['Thread', 'Ink', 'Brass', 'Paper']) {
+      for (final style in ['Soft', 'Ink', 'Brass', 'Paper']) {
         tw('share $style at $scale', (t) async {
           final c = cases['log']!;
           final id = await make(t, c.draft, fill: c.fill);
@@ -114,14 +114,34 @@ void main() {
           await t.pump();
           await t.tap(find.text(style));
           await settle(t, 1200);
-          expect(find.text('Lachesis'), findsOneWidget);
+          expect(find.text('Lachesis'), findsWidgets);
+          // The designs are drawn in every colour by the previews, so one colour is enough here.
+          for (final design in [if (style == 'Soft') ...['Waves', 'Reel', 'Sunrise', 'Days', 'Trend', 'Thread']]) {
+            final f = find.bySemanticsLabel(design);
+            await t.ensureVisible(f);
+            await t.pump();
+            await t.tap(f);
+            await settle(t, 1200);
+            clean(t);
+          }
+          await t.ensureVisible(find.text('Values'));
+          await t.pump();
           await t.tap(find.text('Values'));
           await settle(t, 100);
-          expect(find.text('••••'), findsOneWidget);
+          expect(find.text('••••'), findsWidgets);
           clean(t);
         });
       }
     }
+  });
+
+  tw('the share card offers Days and Trend only with data to draw', (t) async {
+    final id = await make(t, logDraft());
+    await showPage(t, env, ShareCardScreen(trackerId: id));
+    expect(find.bySemanticsLabel('Sunrise'), findsOneWidget);
+    expect(find.bySemanticsLabel('Days'), findsNothing);
+    expect(find.bySemanticsLabel('Trend'), findsNothing);
+    clean(t);
   });
 
   group('locked', () {
