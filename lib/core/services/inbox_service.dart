@@ -20,7 +20,6 @@ class InboxService {
     for (final m in raw) {
       try {
         final id = m['id'] as String;
-        ids.add(id);
         taps.add(InboxTap(
           id: id,
           trackerId: (m['trackerId'] as num).toInt(),
@@ -28,6 +27,7 @@ class InboxService {
           timeMs: (m['timeMs'] as num).toInt(),
           day: (m['day'] as num).toInt(),
         ));
+        ids.add(id);
       } catch (_) {
         // A row we cannot read is left unconfirmed, so a newer app can try again.
       }
