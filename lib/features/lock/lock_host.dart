@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/data/providers.dart';
@@ -74,6 +77,14 @@ class _LockHostState extends ConsumerState<LockHost> with WidgetsBindingObserver
       ref.read(lockGateProvider.notifier).relockAll();
       if (ref.read(settingsProvider).appLock) ref.read(appLockedProvider.notifier).state = true;
     }
+  }
+
+  /// Back on the cover leaves the app. It must never reach the page underneath.
+  @override
+  Future<bool> didPopRoute() async {
+    if (!widget.enabled || !ref.read(appLockedProvider) || !ref.read(settingsProvider).appLock) return false;
+    unawaited(SystemNavigator.pop());
+    return true;
   }
 
   Future<void> unlock() async {

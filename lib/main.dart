@@ -25,10 +25,8 @@ Future<void> main() async {
   // no inbox, no background chores. It only reads and writes widget settings.
   final isConfig = route.startsWith('/widget-config');
 
-  final prefs = await SharedPreferences.getInstance();
-  final isar = await IsarService.open();
+  final (prefs, isar, lowRam) = await (SharedPreferences.getInstance(), IsarService.open(), NativeBridge.isLowRam()).wait;
   if (!isConfig) await runMigrations(prefs);
-  final lowRam = await NativeBridge.isLowRam();
   final settings = SettingsState.fromPrefs(prefs);
 
   final container = ProviderContainer(overrides: [

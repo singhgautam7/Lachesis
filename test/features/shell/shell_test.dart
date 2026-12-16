@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lachesis/core/data/drafts.dart';
 import 'package:lachesis/core/database/isar_service.dart';
 import 'package:lachesis/core/model/config.dart';
@@ -169,5 +170,26 @@ void main() {
     await t.pump();
     expect(find.text('Lachesis is locked'), findsOneWidget);
     expect(find.text('content'), findsOneWidget, reason: 'the app stays under the cover');
+  });
+
+  testWidgets('back on the lock cover never reaches the page underneath', (t) async {
+    phone(t);
+    SharedPreferences.setMockInitialValues({'lachesis_app_lock': true});
+    final prefs = await t.runAsync(SharedPreferences.getInstance);
+    authOverride = (_) async => false;
+    addTearDown(() => authOverride = null);
+    final router = GoRouter(initialLocation: '/a/b', routes: [
+      GoRoute(path: '/a', builder: (_, _) => const Text('first'), routes: [GoRoute(path: 'b', builder: (_, _) => const Text('second'))]),
+    ]);
+    addTearDown(router.dispose);
+    await t.pumpWidget(ProviderScope(
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs!)],
+      child: MaterialApp.router(theme: AppTheme.light, routerConfig: router, builder: (_, child) => LockHost(child: child!)),
+    ));
+    await t.pumpAndSettle();
+    expect(find.text('Lachesis is locked'), findsOneWidget);
+    await t.binding.handlePopRoute();
+    await t.pumpAndSettle();
+    expect(find.text('second'), findsOneWidget);
   });
 }
