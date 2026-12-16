@@ -1,4 +1,5 @@
 import '../model/enums.dart';
+import '../utils/formatters.dart';
 
 /// The soonest expiry item of an expiry tracker.
 class ExpiryItem {
@@ -100,6 +101,12 @@ class DueItem {
   final String trackerName;
   final DueKind kind;
   final int day;
+
+  /// The row text, [days] from today: "Passport expires · in 9 days". A label that is only the name is left out.
+  String line(int days) {
+    final span = formatDaysSpan(days);
+    return label == trackerName ? span : '$label · $span';
+  }
 
   /// "Next haircut", "Passport expires", "5 years".
   final String label;

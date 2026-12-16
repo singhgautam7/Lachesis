@@ -207,8 +207,8 @@ class _EntryFormState extends ConsumerState<EntryFormScreen> {
     int? amount;
     if (counter) {
       amount = int.tryParse(_amount.text.trim());
-      if (amount == null || amount == 0) {
-        showLachesisSnackBar(context, 'Enter an amount', isError: true);
+      if (amount == null || amount < 1) {
+        showLachesisSnackBar(context, 'Enter 1 or more', isError: true);
         bad = true;
       }
     }

@@ -21,3 +21,9 @@ int? dayOfIso(String? iso) {
   final d = iso == null ? null : DateTime.tryParse(iso);
   return d == null ? null : dayOf(d);
 }
+
+/// Saturdays after [from] and before [to]. Two days of one weekend count once.
+int weekendsBetween(int from, int to) {
+  final first = addDays(from, (DateTime.saturday - dateOfDay(from).weekday - 1) % 7 + 1);
+  return first >= to ? 0 : daysBetweenDays(first, addDays(to, -1)) ~/ 7 + 1;
+}

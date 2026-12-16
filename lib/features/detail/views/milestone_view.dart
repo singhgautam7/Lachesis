@@ -70,7 +70,7 @@ class _MilestoneViewState extends ConsumerState<MilestoneView> {
           BigNumber(
             value: groupThousands(daysBetweenDays(start, today)),
             label: d.tracker.name,
-            unit: 'days',
+            unit: daysBetweenDays(start, today) == 1 ? 'day' : 'days',
             sub: 'since ${formatDay(start)}',
           ),
         if (next.isNotEmpty)
@@ -122,7 +122,7 @@ class _MilestoneViewState extends ConsumerState<MilestoneView> {
                       ),
                     ),
                 ]),
-          action: items.length > 5 ? 'See all' : null,
+          action: d.entries.length > items.length ? 'See all' : null,
           onAction: () => context.push('/tracker/$id/entries'),
         ),
       ],

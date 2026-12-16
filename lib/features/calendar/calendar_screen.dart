@@ -19,6 +19,7 @@ import '../../core/utils/day.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/insets.dart';
 import '../../shared/widgets/widgets.dart';
+import '../help/guides.dart';
 import '../home/home_providers.dart';
 
 const _months = [
@@ -269,11 +270,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               _today();
             },
           ),
-          AppIconButton(
-            icon: Icons.calendar_month_rounded,
-            semanticLabel: 'Jump to a month',
-            onPressed: _jump,
-          ),
+          OverflowButton(help: calendarGuide, items: [
+            LachesisMenuEntry(value: _jump, label: 'Jump to a month', icon: Icons.calendar_month_rounded),
+          ]),
         ],
       ),
       body: Column(
@@ -295,13 +294,12 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
             if (cats.length > 1)
               Padding(
                 padding: const EdgeInsets.only(top: LachesisSpace.md),
-                child: SizedBox(
-                  height: 40,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: LachesisSpace.screenMargin,
-                    ),
+                child: SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: LachesisSpace.screenMargin,
+                  ),
+                  child: Row(
                     children: [
                       LachesisChip(
                         label: 'All trackers',
@@ -370,13 +368,7 @@ class _MonthGrid extends ConsumerWidget {
           if (ids == null || ids!.contains(id)) id,
       ];
       final h = marked.length.clamp(0, 4);
-      final bg = h == 0
-          ? s.surfaceContainer
-          : Color.alphaBlend(
-              s.primary.withValues(alpha: h * .14),
-              s.surfaceContainer,
-            );
-      final on = h >= 3 ? s.onPrimary : s.onSurface;
+      final (bg, on) = dayShade(s, h);
       final locked = ids == null && (data?.lockedDays.contains(day) ?? false);
       return Semantics(
         button: true,
@@ -421,7 +413,7 @@ class _MonthGrid extends ConsumerWidget {
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: h >= 3
-                                ? s.onPrimary
+                                ? on
                                 : colors.tile(map[id]?.color ?? 'blue').$2,
                           ),
                         ),
@@ -554,10 +546,7 @@ class _Legend extends ConsumerWidget {
                 height: 16,
                 margin: const EdgeInsets.only(left: LachesisSpace.sm),
                 decoration: BoxDecoration(
-                  color: Color.alphaBlend(
-                    s.primary.withValues(alpha: h * .14),
-                    s.surfaceContainer,
-                  ),
+                  color: dayShade(s, h).$1,
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),

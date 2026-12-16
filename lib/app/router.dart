@@ -11,6 +11,7 @@ import '../features/detail/entries_screen.dart';
 import '../features/detail/entry_screen.dart';
 import '../features/detail/tracker_screen.dart';
 import '../features/entry/entry_form_screen.dart';
+import '../features/help/how_to_use_screen.dart';
 import '../features/home/coming_up_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/insights/insights_screen.dart';
@@ -41,7 +42,9 @@ GoRouter createRouter({String? initial, GoRouterRedirect? redirect, Listenable? 
   GoRoute page(String path, Widget Function(GoRouterState s) build, [List<RouteBase> routes = const []]) => GoRoute(
     path: path,
     parentNavigatorKey: rootNavigatorKey,
-    builder: (_, s) => build(s),
+    // Keyed by the real location: a link from one tracker to another (a notification) opens a new
+    // page, and takes sheets and state of the old one with it.
+    pageBuilder: (_, s) => MaterialPage<void>(key: ValueKey('${s.pageKey.value} ${s.matchedLocation}'), name: path, child: build(s)),
     routes: routes,
   );
   StatefulShellBranch tab(String path, Widget child) =>
@@ -83,6 +86,7 @@ GoRouter createRouter({String? initial, GoRouterRedirect? redirect, Listenable? 
       page('/widgets', (_) => const WidgetsScreen()),
       page('/widget-config', (s) => WidgetConfigScreen(widgetId: _q(s, 'widgetId') ?? -1)),
       page('/guide', (_) => const FormulaGuideScreen()),
+      page('/how-to-use', (_) => const HowToUseScreen()),
       page('/sample', (_) => const SampleScreen()),
       page('/backup', (_) => const BackupScreen()),
       page('/privacy', (_) => const PrivacyScreen()),

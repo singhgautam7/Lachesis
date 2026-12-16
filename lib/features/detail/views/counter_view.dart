@@ -70,10 +70,8 @@ class CounterView extends ConsumerWidget {
     final target = cfg.target;
     final isLimit = cfg.targetIs == TargetIs.limit;
     final over = target != null && isLimit && count >= target;
-    final accent = over ? c.error : c.primary;
     final pct = target == null || target == 0 ? 0.0 : (count / target * 100).clamp(0, 100).toDouble();
     final step = cfg.step;
-    final knots = target == null || target < 2 ? const <double>[] : [for (var i = 1; i < count && i < target; i++) i / target * 100];
     final streak = st.streak;
     final avg = st.average;
 
@@ -96,7 +94,7 @@ class CounterView extends ConsumerWidget {
         Column(children: [
           BigNumber(value: '$count', label: 'Today', unit: target == null ? null : 'of $target', size: 72, color: over ? c.error : null),
           const SizedBox(height: LachesisSpace.sm),
-          if (target != null) ThreadProgress(percent: pct, knots: knots, color: accent, endKnot: !over),
+          if (target != null) LachesisProgress(percent: pct, color: over ? c.error : null),
           const SizedBox(height: LachesisSpace.md),
           if (over)
             Container(

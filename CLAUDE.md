@@ -46,6 +46,10 @@ flutter build apk --release --target-platform android-arm64 --obfuscate --split-
 5. No FAB. Single choice is separate pills, the selected one a 12 dp squircle in primary.
 6. Tabular figures on every number. No shadows.
 7. No em dashes and no helper text that adds nothing.
+7a. Headers: back (or close), title, then at most two buttons, the last one an `OverflowButton`. Only Home has three.
+7b. Every tracker type and feature page has a "How to use" sheet, first in the overflow. Texts are in `features/help/guides.dart`, all listed in More, How to use. A new type or feature page needs one.
+7c. Progress is `LachesisProgress` (Kuber's wave). `ThreadProgress` with its knots is only for art: onboarding, About, empty states.
+7d. The nav pill is as wide as its items and centred, like Kuber. This replaces the full-width bar in the handoff.
 
 **Data**
 8. Widgets never touch Isar. Repositories only, one `writeTxn` per user action.

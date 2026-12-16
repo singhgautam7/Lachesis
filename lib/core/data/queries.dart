@@ -104,7 +104,7 @@ String _itemTitle(Entry e, List<Field> fields) {
       if (t != null && t.isNotEmpty) return t;
     }
   }
-  return e.note ?? 'Item';
+  return e.note == null || e.note!.isEmpty ? 'Untitled' : e.note!;
 }
 
 Field? _roleField(List<Field> fields, FieldRole r) {
@@ -141,9 +141,14 @@ Future<TrackerSummary> loadSummary(Isar isar, Tracker t, List<Field> fields, Uni
     case TrackerKind.log:
       final pf = primaryFieldOf(t, fields);
       if (pf == null) return TrackerSummary(trackerId: id, kind: t.kind, entryCount: total, lastDay: lastDay);
-      final recent = await isar.entrys.filter().trackerIdEqualTo(id).sortByTimestampDesc().limit(60).findAll();
       final numeric = _numericTypes.contains(pf.type);
-      final withValue = [for (final e in recent) if (e.value(pf.fieldNo)?.isEmpty == false) e];
+      final withValue = <Entry>[];
+      // The field can be empty for a long stretch: keep going back until there is a value and one to compare with.
+      for (var offset = 0; withValue.length < 2; offset += 60) {
+        final chunk = await isar.entrys.filter().trackerIdEqualTo(id).sortByTimestampDesc().offset(offset).limit(60).findAll();
+        withValue.addAll([for (final e in chunk) if (e.value(pf.fieldNo)?.isEmpty == false) e]);
+        if (chunk.length < 60) break;
+      }
       if (withValue.isEmpty) {
         return TrackerSummary(trackerId: id, kind: t.kind, label: pf.label, entryCount: total, lastDay: lastDay);
       }
@@ -181,7 +186,7 @@ Future<TrackerSummary> loadSummary(Isar isar, Tracker t, List<Field> fields, Uni
         trackerId: id,
         kind: t.kind,
         bigValue: last == null ? null : '${daysBetweenDays(last, today)}',
-        unit: 'days',
+        unit: last != null && daysBetweenDays(last, today) == 1 ? 'day' : 'days',
         subText: last == null ? null : 'Last on ${formatDay(last, year: false)}',
         lastDay: last,
         predictedNextDay: stats?.nextDay,
@@ -195,7 +200,7 @@ Future<TrackerSummary> loadSummary(Isar isar, Tracker t, List<Field> fields, Uni
         trackerId: id,
         kind: t.kind,
         bigValue: start == null ? null : formatNumber(daysBetweenDays(start, today).toDouble(), decimals: 0),
-        unit: 'days',
+        unit: start != null && daysBetweenDays(start, today) == 1 ? 'day' : 'days',
         subText: next.isEmpty ? null : 'Next: ${next.first.label}, ${formatDay(next.first.day)}',
         lastDay: lastDay,
         entryCount: total,
@@ -229,8 +234,8 @@ Future<TrackerSummary> loadSummary(Isar isar, Tracker t, List<Field> fields, Uni
         trackerId: id,
         kind: t.kind,
         bigValue: '${s.current}',
-        unit: 'days',
-        subText: 'Best ${s.best} days',
+        unit: s.current == 1 ? 'day' : 'days',
+        subText: 'Best ${countText(s.best, 'day')}',
         lastDay: s.lastSlipDay,
         entryCount: total,
       );
@@ -241,7 +246,7 @@ Future<TrackerSummary> loadSummary(Isar isar, Tracker t, List<Field> fields, Uni
         trackerId: id,
         kind: t.kind,
         bigValue: left == null ? null : '${left.abs()}',
-        unit: left == null ? null : (left >= 0 ? 'days to go' : 'days since'),
+        unit: left == null ? null : '${left.abs() == 1 ? 'day' : 'days'} ${left >= 0 ? 'to go' : 'since'}',
         subText: target == null ? null : formatDay(target),
         entryCount: total,
       );
@@ -251,7 +256,7 @@ Future<TrackerSummary> loadSummary(Isar isar, Tracker t, List<Field> fields, Uni
       final items = await loadExpiryItems(isar, t, fields, today);
       final upcoming = items.where((i) => i.daysLeft >= 0).toList();
       final next = upcoming.isNotEmpty ? upcoming.first : (items.isEmpty ? null : items.last);
-      final soon = items.where((i) => i.daysLeft <= cfg.soonDays).length;
+      final soon = items.where((i) => i.daysLeft >= 0 && i.daysLeft <= cfg.soonDays).length;
       return TrackerSummary(
         trackerId: id,
         kind: t.kind,
@@ -291,7 +296,7 @@ Future<List<DueItem>> loadDue(Isar isar, int today, {int horizonDays = 120}) asy
         final soon = addDays(today, cfg.soonDays);
         for (final i in await loadExpiryItems(isar, t, fields, today)) {
           if (i.day <= soon) {
-            out.add(DueItem(trackerId: t.id, trackerName: t.name, kind: DueKind.expiry, day: i.day, label: '${i.title} expires', entryId: i.entryId));
+            out.add(DueItem(trackerId: t.id, trackerName: t.name, kind: DueKind.expiry, day: i.day, label: '${i.title} ${i.day < today ? 'expired' : 'expires'}', entryId: i.entryId));
           }
         }
       case TrackerKind.countdown:

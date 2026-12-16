@@ -14,6 +14,7 @@ import '../../core/utils/day.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/insets.dart';
 import '../../shared/widgets/widgets.dart';
+import '../help/guides.dart';
 import '../home/home_providers.dart';
 
 const _ranges = <(InsightsRange, String)>[
@@ -75,7 +76,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
         );
 
     return LachesisScaffold(
-      header: const LachesisHeader(title: 'Insights'),
+      header: const LachesisHeader(title: 'Insights', actions: [OverflowButton(help: insightsGuide)]),
       body: CustomScrollView(
         slivers: [
           LachesisScaffold.sliverGap(),

@@ -13,6 +13,7 @@ import '../../core/utils/day.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/insets.dart';
 import '../../shared/widgets/widgets.dart';
+import '../help/guides.dart';
 import '../../shared/widgets/lachesis_chip.dart'
     show kSelectedRadius, selectDuration;
 import '../lock/lock_host.dart';
@@ -215,6 +216,7 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
             semanticLabel: 'Add reminder',
             onPressed: _edit,
           ),
+          const OverflowButton(help: remindersGuide),
         ],
       ),
       body: CustomScrollView(

@@ -178,7 +178,7 @@ class _SampleScreenState extends ConsumerState<SampleScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (_progress != null) ...[
-                      ThreadProgress(percent: (_progress! * 100).clamp(0, 100), endKnot: false, semanticLabel: 'Loading sample data'),
+                      LachesisProgress(percent: (_progress! * 100).clamp(0, 100), semanticLabel: 'Loading sample data'),
                       const SizedBox(height: LachesisSpace.xs),
                       Text(_doing.isEmpty ? 'Getting ready' : 'Building $_doing', style: LachesisType.caption.copyWith(color: c.onSurfaceVariant)),
                       const SizedBox(height: LachesisSpace.md),

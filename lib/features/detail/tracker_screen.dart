@@ -11,6 +11,7 @@ import '../../core/services/service_providers.dart';
 import '../../core/services/settings.dart';
 import '../../core/theme/colors.dart';
 import '../../shared/widgets/widgets.dart';
+import '../help/guides.dart';
 import '../lock/auth.dart';
 import '../lock/lock_host.dart';
 import 'detail_common.dart';
@@ -45,7 +46,20 @@ class TrackerScreen extends ConsumerWidget {
           actions: [
             if (adds) AppIconButton(icon: Icons.add_rounded, semanticLabel: 'Add item', onPressed: () => context.push('/tracker/$id/log')),
             if (t != null && locked == null)
-              Builder(builder: (ctx) => AppIconButton(icon: Icons.more_vert_rounded, semanticLabel: 'More', onPressed: () => _menu(context, ctx, ref, t))),
+              OverflowButton(help: kindGuides[t.kind], items: [
+                for (final (v, label, icon) in [
+                  ('edit', 'Edit tracker', Icons.edit_rounded),
+                  if (t.kind == TrackerKind.abstinence) ('log', 'Add a slip or note', Icons.edit_note_rounded),
+                  if (t.kind == TrackerKind.collection) ('sort', 'Sort by', Icons.swap_vert_rounded),
+                  ('reminders', 'Reminders', Icons.notifications_rounded),
+                  ('share', 'Share', Icons.ios_share_rounded),
+                  ('lock', t.isLocked ? 'Remove lock' : 'Lock', t.isLocked ? Icons.lock_open_rounded : Icons.lock_rounded),
+                  ('csv', 'Export CSV', Icons.download_rounded),
+                  ('archive', 'Archive', Icons.archive_rounded),
+                  ('delete', 'Delete tracker', Icons.delete_rounded),
+                ])
+                  LachesisMenuEntry(value: () => _run(context, ref, t, v), label: label, icon: icon, danger: v == 'delete'),
+              ]),
           ],
         ),
         body: t == null
@@ -65,23 +79,26 @@ class TrackerScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _menu(BuildContext context, BuildContext anchor, WidgetRef ref, Tracker t) async {
+  Future<void> _run(BuildContext context, WidgetRef ref, Tracker t, String v) async {
     final id = t.id;
-    final v = await showLachesisMenu<String>(context: context, anchorContext: anchor, entries: [
-      const LachesisMenuEntry(value: 'edit', label: 'Edit form', icon: Icons.edit_rounded),
-      const LachesisMenuEntry(value: 'reminders', label: 'Reminders', icon: Icons.notifications_rounded),
-      const LachesisMenuEntry(value: 'share', label: 'Share', icon: Icons.ios_share_rounded),
-      LachesisMenuEntry(value: 'lock', label: t.isLocked ? 'Remove lock' : 'Lock', icon: t.isLocked ? Icons.lock_open_rounded : Icons.lock_rounded),
-      const LachesisMenuEntry(value: 'csv', label: 'Export CSV', icon: Icons.download_rounded),
-      const LachesisMenuEntry.divider(),
-      const LachesisMenuEntry(value: 'archive', label: 'Archive', icon: Icons.archive_rounded),
-      const LachesisMenuEntry(value: 'delete', label: 'Delete tracker', icon: Icons.delete_rounded, danger: true),
-    ]);
-    if (v == null || !context.mounted) return;
     final repo = ref.read(trackerRepositoryProvider);
     switch (v) {
-      case 'edit' || 'reminders' || 'share':
+      case 'edit' || 'log' || 'reminders' || 'share':
         context.push('/tracker/$id/$v');
+      case 'sort':
+        final sort = await showLachesisSheet<String>(
+          context: context,
+          title: 'Sort by',
+          builder: (c) => LachesisGroup(children: [
+            for (final (k, label) in const [('newest', 'Newest'), ('title', 'Title'), ('rating', 'Rating'), ('status', 'Status')])
+              LachesisRow(
+                title: label,
+                trailing: k == (t.config.sort ?? 'newest') ? Icon(Icons.check_rounded, color: c.scheme.primary) : null,
+                onTap: () => Navigator.of(c).pop(k),
+              ),
+          ]),
+        );
+        if (sort != null) await repo.saveConfig(id, t.config.patch({'sort': sort}));
       case 'lock':
         // Asked both ways: locking on a phone without a screen lock would leave no way back in.
         if (!await holdLock(() => authenticate(t.isLocked ? 'Remove the lock from ${t.name}' : 'Lock ${t.name}'))) {

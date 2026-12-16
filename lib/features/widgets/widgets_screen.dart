@@ -9,6 +9,7 @@ import '../../core/services/native_bridge.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/utils/insets.dart';
 import '../../shared/widgets/widgets.dart';
+import '../help/guides.dart';
 import 'widget_preview.dart';
 
 /// Add a widget: pick the options, watch the preview, pin it.
@@ -126,6 +127,7 @@ class _WidgetConfiguratorState extends ConsumerState<WidgetConfigurator> {
           onBack: _close,
           backIcon: Icons.close_rounded,
           backLabel: 'Close',
+          actions: const [OverflowButton(help: widgetsGuide)],
         ),
         body: Stack(
           children: [

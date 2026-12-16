@@ -36,13 +36,7 @@ class CountdownView extends ConsumerWidget {
     final left = target == null ? 0 : daysBetweenDays(today, target);
     final created = dayOf(d.tracker.createdAt);
     final span = target == null ? 0 : daysBetweenDays(created, target);
-    var weekends = 0;
-    if (target != null && left > 0) {
-      for (var i = 0; i <= left && i < 3650; i++) {
-        final w = dateOfDay(addDays(today, i)).weekday;
-        if (w == DateTime.saturday || w == DateTime.sunday) weekends++;
-      }
-    }
+    final weekends = target == null ? 0 : weekendsBetween(today, target);
     final repo = ref.read(entryRepositoryProvider);
 
     Future<void> toggle(int i) async {
@@ -58,7 +52,7 @@ class CountdownView extends ConsumerWidget {
 
     final photos = d.photos;
     final over = target != null && left < 0;
-    final coming = target == null || !over ? const <AnniversaryItem>[] : nextAnniversaries(target, d.tracker.config.anniversaries, today, count: 2);
+    final coming = target == null || !over || !d.tracker.config.keepAsMilestone ? const <AnniversaryItem>[] : nextAnniversaries(target, d.tracker.config.anniversaries, today, count: 2);
     return DetailPage(
       children: [
         if (target == null)
@@ -68,7 +62,7 @@ class CountdownView extends ConsumerWidget {
             value: '${left.abs()}',
             label: d.tracker.name,
             unit: left.abs() == 1 ? 'day' : 'days',
-            sub: '${over ? 'ago' : 'to go'} · ${formatDay(target, weekday: true)}',
+            sub: '${over ? 'ago' : left == 0 ? 'today' : 'to go'} · ${formatDay(target, weekday: true)}',
           ),
           if (over)
             LachesisCard(
@@ -78,7 +72,7 @@ class CountdownView extends ConsumerWidget {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('The countdown is over', style: LachesisType.title.copyWith(color: c.onSurface)),
-                    Text('It now counts up, with anniversaries.', style: LachesisType.bodySmall.copyWith(color: c.onSurfaceVariant)),
+                    Text(d.tracker.config.keepAsMilestone ? 'It now counts up, with anniversaries.' : 'It now counts up.', style: LachesisType.bodySmall.copyWith(color: c.onSurfaceVariant)),
                   ]),
                 ),
               ]),
@@ -88,7 +82,7 @@ class CountdownView extends ConsumerWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text('Since you set it on ${formatDay(created, year: false)}', style: LachesisType.titleSmall.copyWith(color: c.onSurface)),
                 const SizedBox(height: LachesisSpace.md),
-                ThreadProgress(percent: span <= 0 ? 100 : ((span - left) / span * 100).clamp(0, 100).toDouble(), knots: const [25, 50, 75]),
+                LachesisProgress(percent: span <= 0 ? 100 : ((span - left) / span * 100).clamp(0, 100).toDouble()),
                 const SizedBox(height: 6),
                 Pair(formatDay(created, year: false), formatDay(target, year: false)),
               ]),
@@ -99,7 +93,7 @@ class CountdownView extends ConsumerWidget {
         ],
         if (checkField != null)
           sec(
-            'Checklist',
+            items.isEmpty ? 'Checklist' : 'Checklist · $done of ${items.length}',
             items.isEmpty
                 ? Text('Nothing to pack or do yet.', style: LachesisType.bodySmall.copyWith(color: c.onSurfaceVariant))
                 : LachesisCard(
@@ -123,9 +117,8 @@ class CountdownView extends ConsumerWidget {
                         ),
                     ]),
                   ),
-            count: items.isEmpty ? null : items.length,
-            action: items.isEmpty ? 'Add' : '$done of ${items.length}',
-            onAction: items.isEmpty ? () => context.push('/tracker/$id/log${entry == null ? '' : '?entry=${entry.id}'}') : null,
+            action: items.isEmpty ? 'Add' : 'Edit',
+            onAction: () => context.push('/tracker/$id/log${entry == null ? '' : '?entry=${entry.id}'}'),
           ),
         if (photos.isNotEmpty) sec('Photos', PhotoStrip(photos.take(12).toList(), size: 96, onTap: (p) => openPhotos(context, photos, p))),
       ],

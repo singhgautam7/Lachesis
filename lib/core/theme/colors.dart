@@ -94,3 +94,16 @@ extension LachesisThemeContext on BuildContext {
   LachesisColors get colors => Theme.of(this).extension<LachesisColors>()!;
   ColorScheme get scheme => Theme.of(this).colorScheme;
 }
+
+/// WCAG contrast ratio of two opaque colours, 1 to 21.
+double contrast(Color a, Color b) {
+  final double x = a.computeLuminance() + 0.05, y = b.computeLuminance() + 0.05;
+  return x > y ? x / y : y / x;
+}
+
+/// Fill and text of a calendar day with [level] 0 to 4 trackers. The steps skip the mid-tone where
+/// neither light nor dark text reaches 4.5 to 1.
+(Color, Color) dayShade(ColorScheme s, int level) {
+  final Color bg = Color.alphaBlend(s.primary.withValues(alpha: const <double>[0, 0.12, 0.24, 0.36, 0.6][level]), s.surfaceContainer);
+  return (bg, contrast(s.onSurface, bg) >= contrast(s.surface, bg) ? s.onSurface : s.surface);
+}

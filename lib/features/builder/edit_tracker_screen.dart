@@ -5,6 +5,7 @@ import '../../core/data/providers.dart';
 import '../../core/data/tracker_repository.dart';
 import '../../core/motion/motion.dart';
 import '../../shared/widgets/widgets.dart';
+import '../help/guides.dart';
 import 'builder_state.dart';
 import 'new_tracker_screen.dart';
 import 'tracker_form.dart';
@@ -84,6 +85,7 @@ class _EditTrackerScreenState extends ConsumerState<EditTrackerScreen> {
           ? LachesisFormScaffold(
               title: 'Edit tracker',
               onClose: _exit,
+              headerActions: [OverflowButton(help: kindGuides[ref.watch(builderProvider(id).select((s) => s.kind))])],
               submitLabel: 'Save',
               isLoading: _busy,
               onSubmit: _busy ? null : _save,

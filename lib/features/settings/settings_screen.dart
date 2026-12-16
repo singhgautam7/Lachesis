@@ -44,6 +44,17 @@ class SettingsScreen extends ConsumerWidget {
         padding: EdgeInsets.fromLTRB(LachesisSpace.screenMargin, 0, LachesisSpace.screenMargin, LachesisSpace.xl + MediaQuery.viewPaddingOf(context).bottom),
         children: [
           LachesisScaffold.gap(),
+          const SectionHeader(label: 'You'),
+          LachesisGroup(children: [
+            LachesisRow(
+              leading: const IconTile(Icons.person_outline_rounded),
+              title: 'Your name',
+              subtitle: s.userName.isEmpty ? 'Not set' : s.userName,
+              chevron: true,
+              onTap: () => _editName(context, s.userName, n.setUserName),
+            ),
+          ]),
+          const SizedBox(height: LachesisSpace.xl),
           const SectionHeader(label: 'Look'),
           RippleTap(
             builder: (pos) => LachesisCard(
@@ -67,6 +78,7 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   Divider(height: 1, color: c.outlineVariant),
                   SwitchRow(
+                    leading: const IconTile(Icons.dark_mode_outlined),
                     title: 'Pure black',
                     subtitle: 'Black background in dark theme',
                     value: s.pureBlack,
@@ -74,6 +86,7 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   Divider(height: 1, color: c.outlineVariant),
                   SwitchRow(
+                    leading: const IconTile(Icons.animation_rounded),
                     title: 'Reduce motion',
                     subtitle: 'Cross-fades instead of movement',
                     value: s.reduceMotion,
@@ -104,12 +117,14 @@ class SettingsScreen extends ConsumerWidget {
           const SectionHeader(label: 'Photos'),
           LachesisGroup(children: [
             SwitchRow(
+              leading: const IconTile(Icons.high_quality_outlined),
               title: 'Keep original photos',
               subtitle: s.keepOriginals ? 'On: photos are kept as taken' : 'Off: compressed to about 400 KB each',
               value: s.keepOriginals,
               onChanged: n.setKeepOriginals,
             ),
             LachesisRow(
+              leading: const IconTile(Icons.photo_library_outlined),
               title: 'Photo storage',
               subtitle: photos == null ? null : '${photos.count} ${photos.count == 1 ? 'photo' : 'photos'} · ${formatBytes(photos.bytes)}',
               chevron: true,
@@ -119,19 +134,21 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: LachesisSpace.xl),
           const SectionHeader(label: 'Reminders'),
           LachesisGroup(children: [
-            LachesisRow(title: 'Reminder sound', subtitle: 'Set in Android settings', chevron: true, onTap: NativeBridge.openReminderSound),
-            SwitchRow(title: 'Vibrate', value: s.vibrate, onChanged: n.setVibrate),
+            LachesisRow(leading: const IconTile(Icons.music_note_outlined), title: 'Reminder sound', subtitle: 'Set in Android settings', chevron: true, onTap: NativeBridge.openReminderSound),
+            SwitchRow(leading: const IconTile(Icons.vibration_rounded), title: 'Vibrate', value: s.vibrate, onChanged: n.setVibrate),
           ]),
           const SizedBox(height: LachesisSpace.xl),
           const SectionHeader(label: 'Privacy'),
           LachesisGroup(children: [
             SwitchRow(
+              leading: const IconTile(Icons.fingerprint_rounded),
               title: 'App lock',
               subtitle: 'Fingerprint, face or PIN each time Lachesis opens',
               value: s.appLock,
               onChanged: setLock,
             ),
             SwitchRow(
+              leading: const IconTile(Icons.visibility_off_outlined),
               title: 'Hide values in recents',
               subtitle: 'Hides the app switcher preview',
               value: s.hideInRecents,
@@ -142,4 +159,19 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+Future<void> _editName(BuildContext context, String name, Future<void> Function(String) save) async {
+  final ctl = TextEditingController(text: name);
+  final v = await showLachesisDialog<String>(
+    context: context,
+    title: 'Your name',
+    content: LachesisField(controller: ctl, hint: 'Optional', autofocus: true, textCapitalization: TextCapitalization.words),
+    actions: (c) => [
+      AppButton(label: 'Cancel', type: AppButtonType.text, medium: true, onPressed: () => Navigator.of(c).pop()),
+      AppButton(label: 'Save', medium: true, onPressed: () => Navigator.of(c).pop(ctl.text)),
+    ],
+  );
+  ctl.dispose();
+  if (v != null) await save(v);
 }

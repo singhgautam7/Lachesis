@@ -9,7 +9,7 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import androidx.core.graphics.ColorUtils
 
-/** Small bitmaps for RemoteViews: tracker tile, thread with knots, dots, sparkline, +1 button. */
+/** Small bitmaps for RemoteViews: tracker tile, progress wave, dots, sparkline, +1 button. */
 object WidgetBitmaps {
     private const val FONT = "flutter_assets/fonts/MaterialIcons-Regular.otf"
     const val LOCK = 0xE897
@@ -78,20 +78,31 @@ object WidgetBitmaps {
         return b
     }
 
-    /** 2 dp track, 3 dp progress, 6 dp knots, 14 dp brass knot for now. [fractions] are 0..1 along the line. */
-    fun thread(ctx: Context, pal: WidgetPalette, wDp: Float, progress: Float, knots: List<Float>): Bitmap {
+    /** The app's progress bar: a 4 dp wave for what is done, a gap, a flat track and a stop dot. */
+    fun progress(ctx: Context, pal: WidgetPalette, wDp: Float, value: Float): Bitmap {
         val b = bitmap(ctx, wDp, 16f)
         val c = Canvas(b)
         val d = px(ctx, 1f)
         val w = b.width.toFloat()
         val y = b.height / 2f
-        val inset = 7 * d
-        val x = (inset + (w - 2 * inset) * progress.coerceIn(0f, 1f))
-        c.drawLine(0f, y, w, y, paint(pal.track, Paint.Style.STROKE, 2 * d))
-        c.drawLine(0f, y, x, y, paint(pal.line, Paint.Style.STROKE, 3 * d))
-        for (k in knots) c.drawCircle(inset + (w - 2 * inset) * k.coerceIn(0f, 1f), y, 3 * d, paint(pal.line))
-        if (pal.ring != 0) c.drawCircle(x, y, 10 * d, paint(pal.ring))
-        c.drawCircle(x, y, 7 * d, paint(pal.now))
+        val half = 2 * d
+        val v = value.coerceIn(0f, 1f)
+        val end = if (v >= 1f) w else v * w - 2 * d
+        val some = v > 0f && end > half
+        if (v < 1f) {
+            val from = if (some) end + 8 * d else half
+            if (from < w - half) c.drawLine(from, y, w - half, y, paint(pal.track, Paint.Style.STROKE, 4 * d))
+            c.drawCircle(w - half, y, half, paint(pal.line))
+        }
+        if (some) {
+            val wave = Path().apply { moveTo(half, y) }
+            var x = half
+            while (x <= end - half) {
+                wave.lineTo(x, y - 3 * d * kotlin.math.sin((x - half) / (24 * d) * 2 * Math.PI).toFloat())
+                x += d / 2
+            }
+            c.drawPath(wave, paint(pal.line, Paint.Style.STROKE, 4 * d))
+        }
         return b
     }
 

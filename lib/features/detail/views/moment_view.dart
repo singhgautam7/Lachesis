@@ -15,6 +15,8 @@ import '../detail_common.dart';
 String logLabel(String name) => name.length <= 14 ? 'Log ${name.toLowerCase()}' : 'Log entry';
 
 /// Days since, the thread to the next one, the gaps (design 15).
+String _gapText(int days) => days == 0 ? 'Same day as the last' : '${countText(days, 'day')} after the last';
+
 class MomentView extends ConsumerWidget {
   const MomentView({required this.trackerId, super.key});
   final int trackerId;
@@ -49,20 +51,20 @@ class MomentView extends ConsumerWidget {
           BigNumber(
             value: '${daysBetweenDays(last, today)}',
             label: 'Days since last ${name.toLowerCase()}',
-            unit: 'days',
+            unit: daysBetweenDays(last, today) == 1 ? 'day' : 'days',
             sub: 'Last on ${formatDay(last)}${lastEntry?.note == null || lastEntry!.note!.isEmpty ? '' : ' · ${lastEntry.note}'}',
           ),
           if (ps != null)
             LachesisCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Pair(
-                  'Usually every ${ps.median.round()} days',
+                  ps.median.round() == 1 ? 'Usually every day' : 'Usually every ${ps.median.round()} days',
                   due!,
                   leftStyle: LachesisType.titleSmall.copyWith(color: c.onSurface),
                   rightStyle: LachesisType.titleSmall.copyWith(color: c.tertiary, fontFeatures: tabular),
                 ),
                 const SizedBox(height: LachesisSpace.md),
-                ThreadProgress(percent: pct, knots: const [25, 50, 75], endKnot: true),
+                LachesisProgress(percent: pct),
                 const SizedBox(height: 6),
                 Pair(formatDay(ps.lastDay, year: false), '~ ${formatDay(ps.nextDay, year: false)}'),
               ]),
@@ -82,7 +84,7 @@ class MomentView extends ConsumerWidget {
                   key: ValueKey(e.id),
                   title: formatDay(e.day),
                   subtitle: [
-                    if (i + 1 < d.entries.length) '${daysBetweenDays(d.entries[d.entries.length - 2 - i].day, e.day)} days after the last',
+                    if (i + 1 < d.entries.length) _gapText(daysBetweenDays(d.entries[d.entries.length - 2 - i].day, e.day)),
                     if (e.note != null && e.note!.isNotEmpty) '“${e.note}”',
                   ].join(' · '),
                   chevron: true,

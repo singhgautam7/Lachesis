@@ -338,8 +338,14 @@ class NavShell extends StatelessWidget {
               left: LachesisSpace.lg,
               right: LachesisSpace.lg,
               bottom: bottom,
-              child: RepaintBoundary(
-                child: LachesisNavBar(index: shell.currentIndex, onSelect: (int i) => onTabSelected(shell, i)),
+              // As wide as its items, like Kuber. Scales down where that does not fit.
+              child: Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: RepaintBoundary(
+                    child: LachesisNavBar(index: shell.currentIndex, onSelect: (int i) => onTabSelected(shell, i)),
+                  ),
+                ),
               ),
             ),
           ],

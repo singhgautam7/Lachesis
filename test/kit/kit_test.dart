@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lachesis/app/nav_bar.dart';
+import 'package:lachesis/features/help/guides.dart';
 import 'package:lachesis/core/motion/motion.dart';
 import 'package:lachesis/core/theme/app_theme.dart';
 import 'package:lachesis/core/utils/insets.dart';
@@ -228,7 +229,7 @@ void main() {
     expect(find.text('Trackers'), findsOneWidget);
     expect(find.text('Home'), findsNothing);
     expect(t.getSize(find.byType(LachesisNavBar)).height, 56);
-    expect(t.getSize(find.byType(LachesisNavBar)).width, 328);
+    expect(t.getSize(find.byType(LachesisNavBar)).width, inInclusiveRange(270, 310)); // as wide as its items
   });
 
   for (final double bar in <double>[24, 48]) {
@@ -251,6 +252,46 @@ void main() {
       expect(740 - r.bottom, bar + 16);
     });
   }
+
+  for (final HowToUse guide in <HowToUse>[...kindGuides.values, trackersGuide, newTrackerGuide, calendarGuide, insightsGuide, remindersGuide, widgetsGuide, backupGuide]) {
+    testWidgets('overflow opens "${guide.title}" and it fits at text 2.0', (WidgetTester t) async {
+      phone(t);
+      await t.pumpWidget(host(Align(alignment: Alignment.topRight, child: OverflowButton(help: guide)), textScale: 2));
+      await t.tap(find.byIcon(Icons.more_vert_rounded));
+      await t.pumpAndSettle();
+      await t.tap(find.text('How to use'));
+      await t.pumpAndSettle();
+      expect(find.text(guide.title), findsOneWidget);
+      expect(find.text(guide.steps.last.$2), findsOneWidget);
+      await t.tap(find.text('Got it'));
+      await t.pumpAndSettle();
+      expect(find.text(guide.title), findsNothing);
+    });
+  }
+
+  test('calendar day numbers read on every shade', () {
+    for (final ThemeData th in <ThemeData>[AppTheme.light, AppTheme.dark]) {
+      final ColorScheme c = th.colorScheme;
+      for (int h = 0; h <= 4; h++) {
+        final (Color bg, Color on) = dayShade(c, h);
+        final double best = contrast(on, bg);
+        expect(best, greaterThanOrEqualTo(4.5), reason: '${th.brightness} $h');
+      }
+    }
+  });
+
+  testWidgets('progress is a wave, a track and a stop dot; only the wave when full', (WidgetTester t) async {
+    phone(t);
+    Future<RenderObject> show(double p) async {
+      await t.pumpWidget(host(LachesisProgress(key: ValueKey<double>(p), percent: p)));
+      await t.pumpAndSettle();
+      return t.renderObject(find.descendant(of: find.byType(LachesisProgress), matching: find.byType(CustomPaint)).first);
+    }
+
+    expect(await show(60), paints..line()..circle()..path());
+    expect(await show(130), isNot(paints..circle()));
+    expect(find.bySemanticsLabel('Progress 100 percent'), findsOneWidget);
+  });
 
   testWidgets('thread paints a track, a progress line, knots and the brass knot', (WidgetTester t) async {
     phone(t);

@@ -114,6 +114,7 @@ Every method fails soft in Dart (returns the empty value) so tests and a missing
 | `/search`, `/archived`, `/coming-up` | 08, plan §2 |
 | `/settings`, `/settings/photos`, `/widgets`, `/widget-config?widgetId=` | 29, 30 |
 | `/guide`, `/sample`, `/backup`, `/privacy`, `/about` | 31 to 34 |
+| `/how-to-use` | every "How to use" sheet, not in the design |
 
 ## 5. Repositories (`lib/core/data/`)
 

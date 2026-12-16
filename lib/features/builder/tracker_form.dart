@@ -225,7 +225,11 @@ class _IntFieldState extends State<_IntField> {
         unit: widget.unit,
         helpText: widget.help,
         keyboardType: TextInputType.number,
-        onChanged: (v) => widget.onChanged(int.tryParse(v.trim())),
+        // 0 is no limit: it would read as reached before the first tap.
+        onChanged: (v) {
+          final n = int.tryParse(v.trim());
+          widget.onChanged(n == null || n < 1 ? null : n);
+        },
       );
 }
 

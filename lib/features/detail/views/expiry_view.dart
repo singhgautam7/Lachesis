@@ -56,9 +56,8 @@ class ExpiryView extends ConsumerWidget {
         ]);
 
     return DetailPage(
-      bottom: AppButton(label: 'Add item', icon: Icons.add_rounded, fullWidth: true, onPressed: () => context.push('/tracker/$id/log')),
       children: [
-        if (rows.isEmpty) const SizedBox(height: 280, child: EmptyState(title: 'Nothing to track yet', message: 'Add a passport, a medicine, a card. Dates sort themselves.')),
+        if (rows.isEmpty) SizedBox(height: 280, child: EmptyState(title: 'Nothing to track yet', message: 'Add a passport, a medicine, a card. Dates sort themselves.', actionLabel: 'Add item', onAction: () => context.push('/tracker/$id/log'))),
         if (expired.isNotEmpty) sec('Expired', group(expired, (_) => large ? null : StatusPill('Expired', fill: c.errorContainer, color: c.onErrorContainer)), count: expired.length),
         if (soonL.isNotEmpty) sec('Expiring soon', group(soonL, (_) => large ? null : StatusPill('Soon', fill: w.warningContainer, color: w.onWarningContainer)), count: soonL.length),
         if (later.isNotEmpty) sec('Later', group(later, (_) => null), count: later.length),

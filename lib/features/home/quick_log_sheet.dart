@@ -68,7 +68,7 @@ class _QuickRow extends ConsumerWidget {
     final c = context.scheme;
     final locked = s?.locked ?? tracker.isLocked;
     final counter = tracker.kind == TrackerKind.counter && !locked;
-    final sub = locked ? 'Locked' : [tracker.kind.label, if (s?.bigValue != null) counter ? '${s!.bigValue} today' : s!.bigValue!].join(' · ');
+    final sub = locked ? 'Locked' : [tracker.kind.label, if (s?.bigValue != null) counter ? '${s!.bigValue} today' : [s!.bigValue!, ?s.unit].join(' ')].join(' · ');
     return LachesisRow(
       tile: (icon: tracker.icon, color: tracker.color),
       title: tracker.name,

@@ -137,7 +137,7 @@ class DetailPage extends StatelessWidget {
         ],
       ),
       if (bottom != null) ...[
-        Positioned(left: 0, right: 0, bottom: 0, height: inset + 104, child: const BottomFade(solidFrom: 0.45)),
+        Positioned(left: 0, right: 0, bottom: 0, height: inset + 104, child: const BottomFade(solidFrom: 0.25)),
         Positioned(left: LachesisSpace.screenMargin, right: LachesisSpace.screenMargin, bottom: inset + 16, child: bottom!),
       ],
     ]);

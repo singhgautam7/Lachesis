@@ -55,7 +55,7 @@ class MoreScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('Settings', style: LachesisType.title.copyWith(color: c.onSurface)),
-                      Text('Look, units, photos, reminders, lock', style: LachesisType.bodySmall.copyWith(color: c.onSurfaceVariant)),
+                      Text('Name, look, units, photos, reminders, lock', style: LachesisType.bodySmall.copyWith(color: c.onSurfaceVariant)),
                     ],
                   ),
                 ),
@@ -67,12 +67,11 @@ class MoreScreen extends ConsumerWidget {
           const SectionHeader(label: 'Tools'),
           LachesisGroup(children: [
             row('blue', Icons.widgets_rounded, 'Widgets', 'Counters, days since, countdowns', '/widgets'),
-            row('purple', Icons.functions_rounded, 'Calculated fields guide', 'BMI, weekly change, worked examples', '/guide'),
             row(
               'amber',
               Icons.archive_rounded,
               'Archived trackers',
-              archived == null ? 'Entries are kept' : '$archived ${archived == 1 ? 'tracker' : 'trackers'}, entries kept',
+              (archived ?? 0) == 0 ? 'None yet, entries are always kept' : '$archived ${archived == 1 ? 'tracker' : 'trackers'}, entries kept',
               '/archived',
             ),
           ]),
@@ -81,6 +80,12 @@ class MoreScreen extends ConsumerWidget {
           LachesisGroup(children: [
             row('teal', Icons.cloud_download_rounded, 'Backup & restore', 'Zip with photos, CSV per tracker', '/backup'),
             row('orange', Icons.science_rounded, 'Sample data', 'Load or remove example trackers', '/sample'),
+          ]),
+          const SizedBox(height: LachesisSpace.xl),
+          const SectionHeader(label: 'Help'),
+          LachesisGroup(children: [
+            row('blue', Icons.help_rounded, 'How to use', 'Every tracker type and feature', '/how-to-use'),
+            row('purple', Icons.functions_rounded, 'Calculated fields guide', 'BMI, weekly change, worked examples', '/guide'),
           ]),
           const SizedBox(height: LachesisSpace.xl),
           const SectionHeader(label: 'About'),

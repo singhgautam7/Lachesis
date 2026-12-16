@@ -28,3 +28,20 @@ class TrackerTile extends StatelessWidget {
     );
   }
 }
+
+/// The quiet 40 dp tile of settings rows and "How to use" steps (Kuber's `KuberIconTile`).
+class IconTile extends StatelessWidget {
+  const IconTile(this.icon, {super.key});
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(color: c.secondaryContainer, borderRadius: LachesisShape.mediumR),
+      child: Icon(icon, size: 22, color: c.onSecondaryContainer),
+    );
+  }
+}

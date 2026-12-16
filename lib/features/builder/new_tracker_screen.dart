@@ -10,6 +10,7 @@ import '../../core/services/service_providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/insets.dart';
 import '../../shared/widgets/widgets.dart';
+import '../help/guides.dart';
 import 'builder_state.dart';
 import 'field_editor.dart';
 import 'tracker_form.dart';
@@ -81,6 +82,7 @@ class _NewTrackerScreenState extends ConsumerState<NewTrackerScreen> {
           key: const ValueKey(2),
           title: 'New tracker',
           onClose: _exit,
+          headerActions: [OverflowButton(help: kindGuides[ref.watch(builderProvider(_id).select((s) => s.kind))])],
           submitLabel: 'Create tracker',
           isLoading: _busy,
           onSubmit: _busy ? null : _create,
@@ -145,7 +147,7 @@ class _PresetsStep extends ConsumerWidget {
     final c = Theme.of(context).colorScheme;
     final presets = ref.watch(presetsProvider).valueOrNull ?? const <Preset>[];
     return LachesisScaffold(
-      header: LachesisHeader(title: 'New tracker', onBack: onClose, backIcon: Icons.close_rounded, backLabel: 'Close'),
+      header: LachesisHeader(title: 'New tracker', onBack: onClose, backIcon: Icons.close_rounded, backLabel: 'Close', actions: const [OverflowButton(help: newTrackerGuide)]),
       body: ListView(
         padding: EdgeInsets.fromLTRB(LachesisSpace.screenMargin, 0, LachesisSpace.screenMargin, systemNavBarInset(context) + 24),
         children: [
@@ -252,6 +254,7 @@ class _KindStepState extends State<_KindStep> {
     return LachesisFormScaffold(
       title: 'New tracker',
       onClose: widget.onClose,
+      headerActions: [OverflowButton(help: kindGuides[_sel])],
       submitLabel: 'Next',
       onSubmit: () => widget.onNext(_sel),
       children: [

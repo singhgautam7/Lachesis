@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/model/config.dart';
 import '../../../core/model/entry.dart';
 import '../../../core/model/enums.dart';
 import '../../../core/model/photo.dart';
@@ -52,7 +53,8 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
       case 'rating':
         list.sort((a, b) => rate(b).compareTo(rate(a)));
       case 'status':
-        list.sort((a, b) => (statusF == null ? '' : a.value(statusF.fieldNo)?.text ?? '').compareTo(statusF == null ? '' : b.value(statusF.fieldNo)?.text ?? ''));
+        int at(Entry e) => statusF == null ? -1 : opts.indexWhere((o) => o.id == e.value(statusF.fieldNo)?.text);
+        list.sort((a, b) => at(a).compareTo(at(b)));
       default:
         list.sort((a, b) => b.timestamp.compareTo(a.timestamp));
     }
@@ -61,7 +63,7 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
     final titles = [for (final e in list) titleOf(d.fields, e)];
     String statusLabel(Entry e) {
       final s = statusF == null ? null : e.value(statusF.fieldNo)?.text;
-      for (final o in opts) {
+      for (final o in statusF?.config.options ?? const <SelectOption>[]) {
         if (o.id == s) return o.label;
       }
       return '';
@@ -86,7 +88,8 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
                   clipBehavior: Clip.none,
                   child: Row(children: [
                     LachesisChip(label: 'All', count: d.entries.length, selected: _status == null, onTap: () => setState(() => _status = null)),
-                    for (final o in opts)
+                    // An archived status stays while items still have it.
+                    for (final o in statusF!.config.options.where((o) => !o.archived || counts.containsKey(o.id)))
                       Padding(padding: const EdgeInsets.only(left: LachesisSpace.sm), child: LachesisChip(label: o.label, count: counts[o.id] ?? 0, selected: _status == o.id, onTap: () => setState(() => _status = o.id))),
                   ]),
                 ),
@@ -101,7 +104,14 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
           ),
         ),
         if (list.isEmpty)
-          const SliverToBoxAdapter(child: SizedBox(height: 280, child: EmptyState(title: 'Nothing here', message: 'Items you add show up here.')))
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height: 280,
+              child: d.entries.isEmpty
+                  ? EmptyState(title: 'Nothing here', message: 'Items you add show up here.', actionLabel: 'Add item', onAction: () => context.push('/tracker/$id/log'))
+                  : const EmptyState(title: 'Nothing here', message: 'No items with this status.'),
+            ),
+          )
         else if (_grid)
           SliverPadding(
             padding: EdgeInsets.fromLTRB(LachesisSpace.screenMargin, 0, LachesisSpace.screenMargin, bottom),

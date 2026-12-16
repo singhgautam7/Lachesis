@@ -165,7 +165,7 @@ class LachesisRow extends StatelessWidget {
 /// A [LachesisRow] with a switch. The whole row toggles. The switch look
 /// (check in the thumb) comes from the theme.
 class SwitchRow extends StatelessWidget {
-  const SwitchRow({required this.title, required this.value, required this.onChanged, this.subtitle, this.tile, super.key});
+  const SwitchRow({required this.title, required this.value, required this.onChanged, this.subtitle, this.tile, this.leading, super.key});
 
   final String title;
   final String? subtitle;
@@ -174,6 +174,7 @@ class SwitchRow extends StatelessWidget {
   /// Null disables the row.
   final ValueChanged<bool>? onChanged;
   final ({String icon, String color})? tile;
+  final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
@@ -181,6 +182,7 @@ class SwitchRow extends StatelessWidget {
       title: title,
       subtitle: subtitle,
       tile: tile,
+      leading: leading,
       trailing: ExcludeSemantics(
         child: Switch(value: value, onChanged: onChanged),
       ),

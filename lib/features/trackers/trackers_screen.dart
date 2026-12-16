@@ -8,6 +8,7 @@ import '../../core/motion/motion.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/insets.dart';
 import '../../shared/widgets/widgets.dart';
+import '../help/guides.dart';
 import '../home/widgets/tracker_card.dart';
 import '../lock/auth.dart';
 import '../lock/lock_host.dart';
@@ -23,20 +24,6 @@ class TrackersScreen extends ConsumerStatefulWidget {
 class _TrackersScreenState extends ConsumerState<TrackersScreen> {
   String? _cat;
   bool _reorder = false;
-
-  Future<void> _more(BuildContext anchor) async {
-    final v = await showLachesisMenu<String>(
-      context: context,
-      anchorContext: anchor,
-      entries: const [
-        LachesisMenuEntry(value: 'reorder', label: 'Reorder', icon: Icons.swap_vert_rounded),
-        LachesisMenuEntry(value: 'archived', label: 'Archived', icon: Icons.archive_outlined),
-      ],
-    );
-    if (!mounted) return;
-    if (v == 'reorder') setState(() => _reorder = true);
-    if (v == 'archived') context.push('/archived');
-  }
 
   Future<void> _menu(BuildContext anchor, Tracker t) async {
     final v = await showLachesisMenu<String>(
@@ -89,9 +76,12 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
       header: LachesisHeader(
         title: 'Trackers',
         actions: [
-          AppIconButton(icon: Icons.search_rounded, semanticLabel: 'Search', onPressed: () => context.push('/search')),
           AppIconButton(icon: Icons.add_rounded, semanticLabel: 'New tracker', onPressed: () => context.push('/new')),
-          Builder(builder: (c) => AppIconButton(icon: Icons.more_vert_rounded, semanticLabel: 'More', onPressed: () => _more(c))),
+          OverflowButton(help: trackersGuide, items: [
+            LachesisMenuEntry(value: () => context.push('/search'), label: 'Search', icon: Icons.search_rounded),
+            if ((list?.length ?? 0) > 1) LachesisMenuEntry(value: () => setState(() => _reorder = true), label: 'Reorder', icon: Icons.swap_vert_rounded),
+            LachesisMenuEntry(value: () => context.push('/archived'), label: 'Archived', icon: Icons.archive_outlined),
+          ]),
         ],
       ),
       body: list == null
@@ -131,21 +121,15 @@ class _Grid extends StatelessWidget {
       padding: EdgeInsets.only(bottom: bottom),
       children: [
         LachesisScaffold.gap(),
-        SizedBox(
-          height: 48,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: LachesisSpace.screenMargin),
-            children: [
-              for (final k in [null, ...cats.keys])
-                Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: Center(child: LachesisChip(label: k ?? 'All', selected: selected == k, onTap: () => onCat(k))),
-                ),
-            ],
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: LachesisSpace.screenMargin),
+          child: Row(
+            spacing: LachesisSpace.sm,
+            children: [for (final k in [null, ...cats.keys]) LachesisChip(label: k ?? 'All', selected: selected == k, onTap: () => onCat(k))],
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: LachesisSpace.lg),
         for (final e in shown.entries)
           Padding(
             padding: const EdgeInsets.fromLTRB(LachesisSpace.screenMargin, 0, LachesisSpace.screenMargin, LachesisSpace.sectionGap - 4),

@@ -76,7 +76,7 @@ class EntryScreen extends ConsumerWidget {
           actions: [
             if (e != null) ...[
               AppIconButton(icon: Icons.edit_rounded, semanticLabel: 'Edit entry', onPressed: () => context.push('/tracker/$trackerId/log?entry=$entryId')),
-              AppIconButton(icon: Icons.delete_rounded, semanticLabel: 'Delete entry', kind: AppIconButtonKind.danger, onPressed: delete),
+              OverflowButton(items: [LachesisMenuEntry(value: delete, label: 'Delete entry', icon: Icons.delete_rounded, danger: true)]),
             ],
           ],
         ),

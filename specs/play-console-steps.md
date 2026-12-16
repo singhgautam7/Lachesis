@@ -38,7 +38,7 @@ What follows from that:
 - The app does not use Health Connect.
 
 ## 5. Other forms on App content
-- **Privacy policy:** a public page is needed even when nothing is collected. The Privacy screen links to it. *You: choose where to host it.*
+- **Privacy policy:** a public page is needed even when nothing is collected. The app shows the same text under More, Privacy (no link, as it has no internet permission). *You: choose where to host it.*
 - **Data safety:** no data collected, no data shared.
 - **Ads:** no. **App access:** everything works without a login.
 - **Content rating:** answer yes where it asks about references to alcohol or tobacco (the Cigarettes preset and the No alcohol sample). Nothing promotes them.

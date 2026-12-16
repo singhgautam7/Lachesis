@@ -68,7 +68,7 @@ class AbstinenceView extends ConsumerWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('Day 1, again', style: LachesisType.headerTitle.copyWith(color: c.onSecondaryContainer)),
               const SizedBox(height: 6),
-              Text('${s.best} days is still ${s.best} days. Your thread keeps every one of them. This is just the next knot.', style: LachesisType.bodySmall.copyWith(color: c.onSecondaryContainer)),
+              Text(s.best == 0 ? 'This is just the next knot.' : '${countText(s.best, 'day')} is still ${countText(s.best, 'day')}. Your thread keeps every one of them. This is just the next knot.', style: LachesisType.bodySmall.copyWith(color: c.onSecondaryContainer)),
             ]),
           )
         else
@@ -83,7 +83,7 @@ class AbstinenceView extends ConsumerWidget {
                 rightStyle: LachesisType.titleSmall.copyWith(color: c.tertiary, fontFeatures: tabular),
               ),
               const SizedBox(height: LachesisSpace.md),
-              ThreadProgress(percent: s.current / goal * 100, knots: [for (final g in _goals) if (g < goal) g / goal * 100]),
+              LachesisProgress(percent: s.current / goal * 100),
               const SizedBox(height: 6),
               Align(alignment: Alignment.centerRight, child: Text('$goal d', style: LachesisType.small.copyWith(color: c.onSurfaceVariant, fontFeatures: tabular))),
             ]),

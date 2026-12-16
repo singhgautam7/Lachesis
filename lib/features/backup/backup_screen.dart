@@ -19,6 +19,7 @@ import '../../core/utils/day.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/insets.dart';
 import '../../shared/widgets/widgets.dart';
+import '../help/guides.dart';
 import '../lock/lock_host.dart';
 
 /// Trackers and entries on this phone, for the Backup card.
@@ -226,7 +227,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                         style: LachesisType.bodySmall.copyWith(color: c.onSurfaceVariant)),
                 const SizedBox(height: 14),
                 if (_phase == _Phase.exporting) ...[
-                  ThreadProgress(percent: (_progress * 100).clamp(0, 100), endKnot: false, semanticLabel: 'Exporting'),
+                  LachesisProgress(percent: (_progress * 100).clamp(0, 100), semanticLabel: 'Exporting'),
                   const SizedBox(height: LachesisSpace.sm),
                 ],
                 AppButton(label: 'Export backup', icon: Icons.download_rounded, medium: true, fullWidth: true, isLoading: _phase == _Phase.exporting, onPressed: busy ? null : _export),
@@ -258,7 +259,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
         ],
       );
     }
-    return LachesisScaffold(header: LachesisHeader(title: 'Backup & restore', onBack: () => context.pop()), body: body);
+    return LachesisScaffold(header: LachesisHeader(title: 'Backup & restore', onBack: () => context.pop(), actions: const [OverflowButton(help: backupGuide)]), body: body);
   }
 
   static Widget _tile(BuildContext context, String name, IconData icon) {

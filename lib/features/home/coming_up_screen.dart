@@ -81,7 +81,7 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen> {
                       LachesisRow(
                         tile: map[d.trackerId] == null ? null : (icon: map[d.trackerId]!.icon, color: map[d.trackerId]!.color),
                         title: d.trackerName,
-                        subtitle: '${d.label} · ${formatDaysSpan(daysBetweenDays(today, d.day))}',
+                        subtitle: d.line(daysBetweenDays(today, d.day)),
                         chevron: true,
                         onTap: () => context.push('/tracker/${d.trackerId}'),
                       ),

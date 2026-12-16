@@ -108,10 +108,10 @@ class _Greeting extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final name = ref.watch(settingsProvider.select((s) => s.userName.trim()));
     final today = ref.watch(todayProvider);
-    final soon = ref.watch(dueSoonProvider.select((v) => v.valueOrNull?.where((d) => daysBetweenDays(today, d.day) <= 7).length ?? 0));
+    final soon = ref.watch(dueSoonProvider.select((v) => v.valueOrNull?.where((d) => d.day >= today && daysBetweenDays(today, d.day) <= 7).length ?? 0));
     final now = DateTime.now();
     final c = context.scheme;
-    final date = '${_days[now.weekday - 1]}, ${now.day} ${_months[now.month - 1]}${soon > 0 ? ' · $soon ${soon == 1 ? 'thing' : 'things'} coming up' : ''}';
+    final date = '${_days[now.weekday - 1]}, ${now.day} ${_months[now.month - 1]}${soon > 0 ? ' · $soon ${soon == 1 ? 'thing' : 'things'} this week' : ''}';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -192,7 +192,7 @@ class _DueRow extends StatelessWidget {
                     children: [
                       Text(item.trackerName, maxLines: 1, overflow: TextOverflow.ellipsis, style: LachesisType.title.copyWith(color: c.onSurface)),
                       Text(
-                        '${item.label} · ${formatDaysSpan(days)}',
+                        item.line(days),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: LachesisType.bodySmall.copyWith(color: c.onSurfaceVariant),
@@ -203,7 +203,7 @@ class _DueRow extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            ThreadProgress(percent: pct),
+            LachesisProgress(percent: pct, color: days < 0 ? c.error : null),
           ],
         ),
       ),

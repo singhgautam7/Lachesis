@@ -151,8 +151,7 @@ object WidgetUpdater {
             if (wide) {
                 big("$count", if (target > 0) " of $target" else null, 40f, 16f)
                 if (target > 0 && cfg!!.thread) {
-                    val knots = if (target <= 12) (1 until minOf(count, target)).map { it / target.toFloat() } else emptyList()
-                    image(R.id.w_thread, WidgetBitmaps.thread(ctx, pal, (widthDp - 32 - 88).coerceAtLeast(60).toFloat(), count / target.toFloat(), knots))
+                    image(R.id.w_thread, WidgetBitmaps.progress(ctx, pal, (widthDp - 32 - 88).coerceAtLeast(60).toFloat(), count / target.toFloat()))
                 }
             } else {
                 big("$count", null, 36f)
@@ -182,7 +181,7 @@ object WidgetUpdater {
                     if (wide) {
                         val short = if (left > 0) "due in $left" else due.lowercase(Locale.ROOT)
                         text(R.id.w_note, "Usually every $gap days · $short", pal.textVar, 12f)
-                        if (cfg!!.thread) image(R.id.w_thread, WidgetBitmaps.thread(ctx, pal, (widthDp - 32).coerceAtLeast(60).toFloat(), (Day.between(last, today).toFloat() / gap), listOf(0f)))
+                        if (cfg!!.thread) image(R.id.w_thread, WidgetBitmaps.progress(ctx, pal, (widthDp - 32).coerceAtLeast(60).toFloat(), (Day.between(last, today).toFloat() / gap)))
                     } else text(R.id.w_sub, due, if (left > 0) pal.now else pal.textVar, 12f)
                 }
             }

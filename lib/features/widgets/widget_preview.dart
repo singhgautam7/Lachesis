@@ -181,7 +181,7 @@ class WidgetPreview extends ConsumerWidget {
       final line = thread && wide && (kind == 'counter' || kind == 'since')
           ? Padding(
               padding: const EdgeInsets.only(top: LachesisSpace.sm),
-              child: ThreadProgress(
+              child: LachesisProgress(
                 percent: percent,
                 color: accent ? s.onPrimary : null,
                 animate: false,
