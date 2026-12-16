@@ -164,9 +164,9 @@ class EntryRepository {
     final ids = await openTrackerIds();
     if (ids.isEmpty) return const [];
     return isar.entrys
-        .filter()
+        .where()
         .dayEqualTo(day)
-        .and()
+        .filter()
         .anyOf(ids, (q, id) => q.trackerIdEqualTo(id))
         .sortByTimestamp()
         .findAll();
