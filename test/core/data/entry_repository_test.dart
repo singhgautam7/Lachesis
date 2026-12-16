@@ -53,6 +53,28 @@ void main() {
     expect(await repo.count(t.id), 1);
   });
 
+  test('photos come newest entry first, also when a past day is logged later', () async {
+    final t = await env.trackers.create(logDraft());
+    final w = (await env.trackers.fields(t.id)).first.fieldNo;
+    Future<void> log(DateTime d, String n) => repo.save(
+          trackerId: t.id,
+          timestamp: d,
+          values: [EntryValue(fieldNo: w, num: 70)],
+          newPhotos: [StagedPhoto(trackerId: t.id, fieldNo: w, fileName: '$n.jpg', thumbName: '${n}_t.jpg')],
+        );
+    await log(DateTime(2026, 12, 16), 'dec');
+    await log(DateTime(2026, 9, 23), 'sep');
+    await log(DateTime(2026, 11, 4), 'nov');
+    final list = await env.read(photoRepositoryProvider).forTracker(t.id);
+    expect([for (final ph in list) ph.fileName], ['dec.jpg', 'nov.jpg', 'sep.jpg']);
+    // Moving an entry to another day reorders them and wakes the listeners.
+    final fired = env.isar.photos.filter().trackerIdEqualTo(t.id).watchLazy().first;
+    final sep = (await repo.all(t.id)).first;
+    await repo.save(trackerId: t.id, entryId: sep.id, timestamp: DateTime(2026, 12, 20), values: sep.values);
+    await fired.timeout(const Duration(seconds: 5));
+    expect([for (final ph in await env.read(photoRepositoryProvider).forTracker(t.id)) ph.fileName], ['sep.jpg', 'dec.jpg', 'nov.jpg']);
+  });
+
   test('one entry per day: clash throws, edit and other days do not', () async {
     final t = await env.trackers.create(logDraft(oneEntryPerDay: true));
     final a = await repo.save(trackerId: t.id, timestamp: DateTime(2026, 12, 3, 8));

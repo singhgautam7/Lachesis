@@ -199,6 +199,8 @@ class _LachesisFieldState extends State<LachesisField> {
               child: Semantics(
                 label: widget.label,
                 child: TextField(
+                  // Room for the message under the field, above a sticky button.
+                  scrollPadding: const EdgeInsets.fromLTRB(20, 20, 20, 72),
                   controller: widget.controller,
                   focusNode: _node,
                   enabled: widget.enabled,

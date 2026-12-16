@@ -131,7 +131,8 @@ class BackupService {
     try {
       final dataPath = p.join(work.path, 'data.json');
       final settings = _settings();
-      final r = await Heavy.run(isar, (h) => writeBackupData(h, dataPath, settings));
+      final photoRoot = (await PhotoPaths.root()).path;
+      final r = await Heavy.run(isar, (h) => writeBackupData(h, dataPath, settings, photoRoot));
       final counts = BackupCounts.fromJson((r['counts'] as Map).cast<String, dynamic>());
       final now = DateTime.now();
       final manifest = {
@@ -151,8 +152,10 @@ class BackupService {
         final photos = await isar.photos.where().findAll();
         var i = 0;
         for (final ph in photos) {
-          final f = await PhotoPaths.file(ph.trackerId, ph.fileName);
-          if (f.existsSync()) await enc.addFile(f, 'photos/${ph.trackerId}/${ph.fileName}', ZipFileEncoder.store);
+          for (final name in [ph.fileName, ph.thumbName]) {
+            final f = await PhotoPaths.file(ph.trackerId, name);
+            if (f.existsSync()) await enc.addFile(f, 'photos/${ph.trackerId}/$name', ZipFileEncoder.store);
+          }
           onProgress?.call(++i / (photos.length + 1));
         }
       } finally {
@@ -338,11 +341,15 @@ class BackupService {
 }
 
 /// Writes `data.json` and returns `{counts, sha256}`. Runs on a helper isolate.
-Future<Map<String, Object?>> writeBackupData(Isar h, String path, Map<String, Object?> settings) async {
+Future<Map<String, Object?>> writeBackupData(Isar h, String path, Map<String, Object?> settings, String photoRoot) async {
   final trackers = await h.trackers.where().findAll();
   final fields = await h.fields.where().findAll();
   final entries = await h.entrys.where().findAll();
-  final photos = await h.photos.where().findAll();
+  // Restore refuses a row without its file, so one lost photo must not spoil the backup.
+  final photos = [
+    for (final x in await h.photos.where().findAll())
+      if (File(p.join(photoRoot, '${x.trackerId}', x.fileName)).existsSync()) x,
+  ];
   final reminders = await h.reminders.where().findAll();
   final data = {
     'trackers': [for (final x in trackers) trackerToJson(x)],

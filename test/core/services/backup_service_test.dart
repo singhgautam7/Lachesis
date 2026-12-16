@@ -55,6 +55,14 @@ void main() {
     expect(docsChildren(env), ['photos']);
   });
 
+  test('a lost photo file is left out, so the backup still restores', () async {
+    final lost = Directory(p.join(env.docs.path, 'photos')).listSync(recursive: true).whereType<File>().firstWhere((f) => p.basename(f.path) == 'p1.jpg');
+    lost.deleteSync();
+    final counts = await svc.restoreFile(await svc.export());
+    expect(counts.photos, 0);
+    expect(counts.trackers, 2);
+  });
+
   test('a newer data version is refused and nothing changes', () async {
     final bad = rezip(zip, replace: {'manifest.json': manifestWith(zip, {'dataVersion': kDataVersion + 1})});
     await expectLater(svc.inspect(bad), throwsA(isA<BackupTooNewException>()));

@@ -87,6 +87,7 @@ class _FieldInputState extends State<FieldInput> {
           errorText: err,
           keyboardType: TextInputType.numberWithOptions(decimal: f.type == FieldType.number && (cfg.decimals ?? 1) > 0, signed: (cfg.min ?? -1) < 0),
           inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,\-]'))],
+          textInputAction: TextInputAction.next,
           onChanged: (s) {
             final x = _parse(s);
             _emit(n: x == null ? null : toStored(f, x, widget.system));
@@ -101,6 +102,7 @@ class _FieldInputState extends State<FieldInput> {
           maxLines: f.type == FieldType.longNote ? 6 : 1,
           minLines: f.type == FieldType.longNote ? 3 : null,
           maxLength: cfg.maxLength,
+          textInputAction: f.type == FieldType.text ? TextInputAction.next : null,
           onChanged: (s) => _emit(t: s.trim().isEmpty ? null : s),
         );
       case FieldType.yesNo:

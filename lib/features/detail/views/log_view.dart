@@ -118,7 +118,8 @@ class _LogViewState extends ConsumerState<LogView> {
     final chart = f == null ? null : ref.watch(logChartProvider((id, f.fieldNo, _range)));
     final newest = d.entries.reversed.take(3).toList();
     final photoField = d.ofType(FieldType.photo);
-    final withPhotos = [...d.photos]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final withPhotos = d.photos;
+    final pair = [for (final p in withPhotos) if (p.fieldNo == photoField?.fieldNo) p];
     String? hero, heroUnit, change;
     if (f != null) {
       for (final e in d.entries.reversed) {
@@ -177,13 +178,13 @@ class _LogViewState extends ConsumerState<LogView> {
             ],
           ]),
         ],
-        if (photoField != null && withPhotos.length > 1)
+        if (photoField != null && pair.length > 1)
           sec(
             'Photo compare',
             LachesisCard(
               onTap: () => context.push('/tracker/$id/compare?field=${photoField.fieldNo}'),
               child: Row(children: [
-                for (final (i, p) in [withPhotos.last, withPhotos.first].indexed) ...[
+                for (final (i, p) in [pair.last, pair.first].indexed) ...[
                   if (i == 1) const SizedBox(width: LachesisSpace.sm),
                   Expanded(child: ClipRRect(borderRadius: LachesisShape.mediumR, child: SizedBox(height: 120, child: PhotoImage(p, size: 160)))),
                 ],
@@ -270,6 +271,7 @@ class _LineChart extends StatelessWidget {
                           reservedSize: MediaQuery.textScalerOf(context).scale(16) + 6,
                           interval: maxX == 0 ? 1 : maxX / 2,
                           getTitlesWidget: (v, m) {
+                            if (maxX == 0 && v > 0) return const SizedBox.shrink(); // one day, one label
                             final i = data.spots.indexWhere((s) => s.x >= v - 0.01);
                             final day = data.days[i < 0 ? data.days.length - 1 : i];
                             return SideTitleWidget(meta: m, fitInside: SideTitleFitInsideData.fromTitleMeta(m, distanceFromEdge: 0), child: Text(formatDay(day, year: false), style: label));

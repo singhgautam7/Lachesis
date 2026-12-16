@@ -207,7 +207,7 @@ Calculated fields have a free-text unit and are never converted. BMI is kg/m² e
 ```
 manifest.json     app "lachesis", appVersion, dataVersion, createdAt, counts, sha256 of data.json
 data.json         trackers, fields, entries, photos, reminders, settings
-photos/…          the files (no thumbnails, they are rebuilt)
+photos/…          the files and their thumbnails
 ```
 
 - **Restore replaces everything** (screen 33), so ids stay the same and nothing has to be remapped.

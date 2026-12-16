@@ -170,22 +170,13 @@ class TrackerCardGrid extends StatelessWidget {
   final List<Tracker> trackers;
   final void Function(BuildContext card, Tracker tracker)? onLongPress;
 
-  Widget _card(Tracker t) => Expanded(
-        key: ValueKey(t.id),
-        child: Builder(builder: (c) => TrackerCard(tracker: t, onLongPress: onLongPress == null ? null : () => onLongPress!(c, t))),
-      );
-
   @override
-  Widget build(BuildContext context) => Column(
-        spacing: LachesisSpace.cardGap,
+  Widget build(BuildContext context) => CardPairs(
         children: [
-          for (var i = 0; i < trackers.length; i += 2)
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: LachesisSpace.cardGap,
-                children: [_card(trackers[i]), i + 1 < trackers.length ? _card(trackers[i + 1]) : const Expanded(child: SizedBox.shrink())],
-              ),
+          for (final t in trackers)
+            Builder(
+              key: ValueKey(t.id),
+              builder: (c) => TrackerCard(tracker: t, onLongPress: onLongPress == null ? null : () => onLongPress!(c, t)),
             ),
         ],
       );

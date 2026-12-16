@@ -255,6 +255,7 @@ class EntryRepository {
           if (byNo[v.fieldNo]?.archivedAt != null && !kept.any((k) => k.fieldNo == v.fieldNo)) kept.add(v);
         }
       }
+      final moved = old != null && old.timestamp != local;
       final e = old ?? Entry()
         ..trackerId = trackerId
         ..createdAt = DateTime.now()
@@ -272,6 +273,10 @@ class EntryRepository {
       if (removePhotoIds.isNotEmpty) {
         removed = [for (final p in await isar.photos.getAll(removePhotoIds)) ?p];
         await isar.photos.deleteAll([for (final p in removed) p.id]);
+      }
+      if (moved) {
+        // Photos are ordered by their entry's date. Writing them again wakes their listeners.
+        await isar.photos.putAll(await isar.photos.filter().entryIdEqualTo(e.id).findAll());
       }
       if (newPhotos.isNotEmpty) {
         await isar.photos.putAll([for (final s in newPhotos) s.toPhoto(e.id)..isSample = s.isSample || e.isSample]);

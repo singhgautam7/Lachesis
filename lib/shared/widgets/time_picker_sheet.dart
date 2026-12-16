@@ -97,11 +97,11 @@ class _TimeEditorState extends State<TimeEditor> {
             height: 34,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: sel ? c.tertiaryContainer : c.surfaceContainerLow.withValues(alpha: 0),
+              color: sel ? c.primary : c.surfaceContainerLow.withValues(alpha: 0),
               borderRadius: BorderRadius.circular(sel ? 10 : 999),
               border: sel ? null : Border.all(color: c.outlineVariant),
             ),
-            child: Text(label, style: LachesisType.titleSmall.copyWith(color: sel ? c.onTertiaryContainer : c.onSurfaceVariant)),
+            child: Text(label, style: LachesisType.titleSmall.copyWith(color: sel ? c.onPrimary : c.onSurfaceVariant)),
           ),
         ),
       ),

@@ -68,6 +68,31 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('closing a sheet does not bring the keyboard back', (WidgetTester t) async {
+    late BuildContext ctx;
+    await t.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: Builder(
+            builder: (BuildContext c) {
+              ctx = c;
+              return LachesisField(controller: TextEditingController(), label: 'Name');
+            },
+          ),
+        ),
+      ),
+    );
+    await t.tap(find.byType(TextField));
+    await t.pumpAndSettle();
+    expect(t.testTextInput.isVisible, isTrue);
+    showLachesisSheet<void>(context: ctx, title: 'Pick', builder: (_) => const SizedBox(height: 40));
+    await t.pumpAndSettle();
+    Navigator.of(ctx, rootNavigator: true).pop();
+    await t.pumpAndSettle();
+    expect(t.testTextInput.isVisible, isFalse);
+  });
+
   testWidgets('MotionHost follows disableAnimations', (WidgetTester t) async {
     late MotionLevel seen;
     await t.pumpWidget(

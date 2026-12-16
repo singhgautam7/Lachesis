@@ -13,6 +13,7 @@ import '../../core/motion/motion.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/day.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/utils/insets.dart';
 import '../../shared/widgets/widgets.dart';
 import '../builder/field_editor.dart';
 import 'formula_guide_screen.dart';
@@ -408,7 +409,7 @@ class _Messages extends StatelessWidget {
     final col = context.colors;
     final a = k.analysis;
     final items = <(IconData, Color, String)>[
-      for (final i in a.issues) (i.severity == IssueSeverity.error ? Icons.error_rounded : Icons.warning_amber_rounded, i.severity == IssueSeverity.error ? c.error : col.warning, i.message),
+      for (final i in a.issues) if (i.code != 'empty') (i.severity == IssueSeverity.error ? Icons.error_rounded : Icons.warning_amber_rounded, i.severity == IssueSeverity.error ? c.error : col.warning, i.message),
       if (a.isValid)
         (
           Icons.check_circle_rounded,
@@ -531,7 +532,7 @@ class _Strip extends StatelessWidget {
         );
     return Container(
       color: c.surfaceContainerHigh,
-      padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
+      padding: EdgeInsets.fromLTRB(8, 8, 8, 6 + (MediaQuery.viewInsetsOf(context).bottom > 0 ? 0 : systemNavBarInset(context))),
       child: Column(mainAxisSize: MainAxisSize.min, spacing: 6, children: [
         SizedBox(
           height: 40,

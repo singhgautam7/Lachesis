@@ -226,3 +226,31 @@ class StatRow extends StatelessWidget {
     );
   }
 }
+
+/// Cards two to a row, both as tall as the taller one.
+class CardPairs extends StatelessWidget {
+  const CardPairs({required this.children, super.key});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget cell(int i) => Expanded(
+      key: i < children.length ? children[i].key : null,
+      child: i < children.length ? children[i] : const SizedBox.shrink(),
+    );
+    return Column(
+      spacing: LachesisSpace.cardGap,
+      children: <Widget>[
+        for (int i = 0; i < children.length; i += 2)
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: LachesisSpace.cardGap,
+              children: <Widget>[cell(i), cell(i + 1)],
+            ),
+          ),
+      ],
+    );
+  }
+}

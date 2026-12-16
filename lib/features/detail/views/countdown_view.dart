@@ -56,7 +56,7 @@ class CountdownView extends ConsumerWidget {
       await repo.save(trackerId: id, entryId: e.id, timestamp: e.timestamp, values: values, note: e.note);
     }
 
-    final photos = [...d.photos]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final photos = d.photos;
     final over = target != null && left < 0;
     final coming = target == null || !over ? const <AnniversaryItem>[] : nextAnniversaries(target, d.tracker.config.anniversaries, today, count: 2);
     return DetailPage(

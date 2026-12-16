@@ -4,6 +4,7 @@ import 'package:isar_community/isar.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../model/entry.dart';
 import '../model/photo.dart';
 import 'revisions.dart';
 
@@ -65,22 +66,33 @@ class PhotoRepository {
     return [for (final ph in list) if (gate.canRead(ph.trackerId)) ph];
   }
 
+  /// Newest entry first. The photo's own date is when it was added, which is
+  /// wrong for entries logged for a past day.
   Future<List<Photo>> forTracker(int trackerId, {int? fieldNo}) async {
     if (!gate.canRead(trackerId)) return const [];
     final q = isar.photos.filter().trackerIdEqualTo(trackerId);
     final r = fieldNo == null ? q : q.and().fieldNoEqualTo(fieldNo);
-    return r.sortByCreatedAtDesc().findAll();
+    final list = await r.findAll();
+    if (list.length < 2) return list;
+    final entries = await isar.entrys.getAll([for (final ph in list) ph.entryId]);
+    final at = {for (final e in entries) if (e != null) e.id: e.timestamp};
+    final none = DateTime(0);
+    return list..sort((a, b) {
+      final c = (at[b.entryId] ?? none).compareTo(at[a.entryId] ?? none);
+      return c != 0 ? c : a.id.compareTo(b.id);
+    });
   }
-
-  /// Fires on any photo change of the tracker.
-  Stream<void> watchTracker(int trackerId) =>
-      isar.photos.filter().trackerIdEqualTo(trackerId).watchLazy(fireImmediately: true);
 
   Stream<void> watchEntry(int entryId) =>
       isar.photos.filter().entryIdEqualTo(entryId).watchLazy(fireImmediately: true);
 
   Future<File> file(Photo ph) => PhotoPaths.file(ph.trackerId, ph.fileName);
-  Future<File> thumb(Photo ph) => PhotoPaths.file(ph.trackerId, ph.thumbName);
+
+  /// The thumbnail, or the full photo when the thumbnail is gone.
+  Future<File> thumb(Photo ph) async {
+    final t = await PhotoPaths.file(ph.trackerId, ph.thumbName);
+    return t.existsSync() ? t : file(ph);
+  }
 
   static Future<void> deleteFiles(Iterable<Photo> photos) async {
     for (final ph in photos) {

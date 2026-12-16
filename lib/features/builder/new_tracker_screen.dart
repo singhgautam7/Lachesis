@@ -166,26 +166,20 @@ class _PresetsStep extends ConsumerWidget {
           ),
           const SizedBox(height: LachesisSpace.sectionGap),
           SectionHeader(label: 'Presets', count: presets.length),
-          LayoutBuilder(
-            builder: (context, box) {
-              final w = (box.maxWidth - 12) / 2;
-              return Wrap(spacing: 12, runSpacing: 12, children: [
-                for (final p in presets)
-                  SizedBox(
-                    width: w,
-                    child: LachesisCard(
-                      padding: const EdgeInsets.all(14),
-                      onTap: () => _preview(context, ref, p),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        TrackerTile(icon: p.draft.icon, color: p.draft.color),
-                        const SizedBox(height: 12),
-                        Text(p.draft.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: LachesisType.titleSmall.copyWith(color: c.onSurface)),
-                        Text(p.draft.kind.label, style: LachesisType.small.copyWith(color: c.onSurfaceVariant)),
-                      ]),
-                    ),
-                  ),
-              ]);
-            },
+          CardPairs(
+            children: [
+              for (final p in presets)
+                LachesisCard(
+                  padding: const EdgeInsets.all(14),
+                  onTap: () => _preview(context, ref, p),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    TrackerTile(icon: p.draft.icon, color: p.draft.color),
+                    const SizedBox(height: 12),
+                    Text(p.draft.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: LachesisType.titleSmall.copyWith(color: c.onSurface)),
+                    Text(p.draft.kind.label, style: LachesisType.small.copyWith(color: c.onSurfaceVariant)),
+                  ]),
+                ),
+            ],
           ),
         ],
       ),

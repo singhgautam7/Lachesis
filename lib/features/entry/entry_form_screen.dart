@@ -394,7 +394,7 @@ class _EntryFormState extends ConsumerState<EntryFormScreen> {
           ],
           const SizedBox(height: 16),
           LachesisField(
-            label: abst && !_slip ? 'Note' : 'Note',
+            label: 'Note',
             controller: _note,
             hint: 'Add a note',
             maxLines: 5,

@@ -286,8 +286,10 @@ class _FieldsSection extends ConsumerWidget {
         ),
       const SizedBox(height: 12),
       AppButton(label: 'Add field', type: AppButtonType.outline, icon: Icons.add_rounded, fullWidth: true, medium: true, onPressed: () => _add(context, ref, id)),
-      const SizedBox(height: 8),
-      Text('Hold the handle to reorder. Swipe left to archive a field. Its old values are kept.', style: LachesisType.small.copyWith(color: c.onSurfaceVariant)),
+      if (uids.isNotEmpty) ...[
+        const SizedBox(height: 8),
+        Text('Hold the handle to reorder. Swipe left to archive a field. Its old values are kept.', style: LachesisType.small.copyWith(color: c.onSurfaceVariant)),
+      ],
     ]);
   }
 }

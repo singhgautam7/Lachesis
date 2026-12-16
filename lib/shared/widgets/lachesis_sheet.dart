@@ -113,6 +113,8 @@ Future<T?> showLachesisSheet<T>({
   bool scrollable = true,
 }) {
   final NavigatorState nav = Navigator.of(context, rootNavigator: true);
+  // Otherwise the field gets its focus back on close and the keyboard covers the page.
+  FocusManager.instance.primaryFocus?.unfocus();
   return nav.push(
     _HeldSheetRoute<T>(
       capturedThemes: InheritedTheme.capture(from: context, to: nav.context),

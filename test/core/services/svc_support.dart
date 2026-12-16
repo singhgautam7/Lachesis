@@ -81,6 +81,7 @@ Future<Seeded> seedAll(Env e) async {
   final f = await PhotoPaths.file(pics.id, 'p1.jpg');
   await f.parent.create(recursive: true);
   await f.writeAsBytes(bytes);
+  await (await PhotoPaths.file(pics.id, 't1.jpg')).writeAsBytes(bytes.sublist(0, 200));
   await e.entries.save(
     trackerId: pics.id,
     timestamp: DateTime(2026, 12, 2, 9),

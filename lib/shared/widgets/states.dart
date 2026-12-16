@@ -41,7 +41,9 @@ class EmptyState extends StatelessWidget {
             if (icon != null)
               Icon(icon, size: 48, color: c.onSurfaceVariant)
             else
-              const SizedBox(width: 160, child: ThreadProgress(percent: 62, knots: <double>[0, 28], animate: false)),
+              const ExcludeSemantics(
+                child: SizedBox(width: 160, child: ThreadProgress(percent: 62, knots: <double>[0, 28], animate: false)),
+              ),
             const SizedBox(height: LachesisSpace.xl),
             Semantics(
               header: true,

@@ -158,7 +158,8 @@ final photosForEntryProvider = StreamProvider.family<List<Photo>, int>((ref, ent
 final photosForTrackerProvider = StreamProvider.family<List<Photo>, int>((ref, id) {
   ref.watch(trackerUnlockedProvider(id));
   final repo = ref.read(photoRepositoryProvider);
-  return _live(repo.watchTracker(id), () => repo.forTracker(id));
+  // Fires on photo writes, and when an entry with photos changes date.
+  return _live(ref.read(isarProvider).photos.filter().trackerIdEqualTo(id).watchLazy(fireImmediately: true), () => repo.forTracker(id));
 });
 
 final remindersProvider = StreamProvider.family<List<Reminder>, int>((ref, id) {
