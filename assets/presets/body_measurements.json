@@ -1,0 +1,97 @@
+{
+  "v": 1,
+  "id": "body_measurements",
+  "name": "Body measurements",
+  "tagline": "Log · charts, timeline and photo compare",
+  "kind": "log",
+  "category": "Body",
+  "icon": "monitor_weight",
+  "color": "green",
+  "config": {
+    "primary": "weight",
+    "oneEntryPerDay": false
+  },
+  "fields": [
+    {
+      "key": "weight",
+      "label": "Weight",
+      "type": "number",
+      "unit": "kg",
+      "required": true,
+      "config": {
+        "decimals": 1,
+        "min": 1,
+        "max": 500,
+        "softWarnPct": 20
+      }
+    },
+    {
+      "key": "height",
+      "label": "Height",
+      "type": "number",
+      "unit": "cm",
+      "config": {
+        "decimals": 0,
+        "min": 50,
+        "max": 250,
+        "fillFromLast": true
+      }
+    },
+    {
+      "key": "waist",
+      "label": "Waist",
+      "type": "number",
+      "unit": "cm",
+      "config": {
+        "decimals": 1
+      }
+    },
+    {
+      "key": "chest",
+      "label": "Chest",
+      "type": "number",
+      "unit": "cm",
+      "config": {
+        "decimals": 1
+      }
+    },
+    {
+      "key": "left_arm",
+      "label": "Left arm",
+      "type": "number",
+      "unit": "cm",
+      "config": {
+        "decimals": 1
+      }
+    },
+    {
+      "key": "front_photo",
+      "label": "Front photo",
+      "type": "photo",
+      "config": {
+        "maxPhotos": 1,
+        "inCompare": true
+      }
+    },
+    {
+      "key": "back_photo",
+      "label": "Back photo",
+      "type": "photo",
+      "config": {
+        "maxPhotos": 1,
+        "inCompare": true
+      }
+    },
+    {
+      "key": "bmi",
+      "label": "BMI",
+      "type": "calculated",
+      "unit": "kg/m²",
+      "formula": "round(a / (b/100)^2, 1)",
+      "config": {
+        "decimals": 1,
+        "chart": true
+      }
+    }
+  ]
+}

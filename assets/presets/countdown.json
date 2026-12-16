@@ -1,0 +1,32 @@
+{
+  "v": 1,
+  "id": "countdown",
+  "name": "Countdown",
+  "tagline": "Countdown · checklist and photos",
+  "kind": "countdown",
+  "category": "Life",
+  "icon": "flight_takeoff",
+  "color": "teal",
+  "config": {
+    "keepAsMilestone": true,
+    "anniversaries": [
+      "yearly",
+      "every100"
+    ]
+  },
+  "fields": [
+    {
+      "key": "checklist",
+      "label": "Checklist",
+      "type": "checklist"
+    },
+    {
+      "key": "photos",
+      "label": "Photos",
+      "type": "photo",
+      "config": {
+        "maxPhotos": 10
+      }
+    }
+  ]
+}

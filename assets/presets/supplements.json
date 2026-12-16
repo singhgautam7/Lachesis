@@ -1,0 +1,43 @@
+{
+  "v": 1,
+  "id": "supplements",
+  "name": "Supplements & medicines",
+  "tagline": "Counter · daily doses",
+  "kind": "counter",
+  "category": "Habits",
+  "icon": "medication",
+  "color": "teal",
+  "config": {
+    "step": 1,
+    "unit": "doses",
+    "target": 1,
+    "targetIs": "goal"
+  },
+  "fields": [
+    {
+      "key": "which",
+      "label": "Which one",
+      "type": "multiSelect",
+      "config": {
+        "options": [
+          {
+            "id": "vitamin_d",
+            "label": "Vitamin D"
+          },
+          {
+            "id": "b12",
+            "label": "B12"
+          },
+          {
+            "id": "iron",
+            "label": "Iron"
+          },
+          {
+            "id": "other",
+            "label": "Other"
+          }
+        ]
+      }
+    }
+  ]
+}

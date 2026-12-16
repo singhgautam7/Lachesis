@@ -1,6 +1,6 @@
 # Lachesis: implementation plan
 
-**Status: waiting for approval.** No app code exists yet.
+**Status: approved 2026-12-16** with all recommended answers. All phases run together, without stops between them.
 
 Read with: `requirements.md`, `kuber-patterns.md`, `data-model.md`, `formula-engine.md`, `presets.md`. Visual source of truth: `design/Lachesis project setup-project/` (`HANDOFF.md`, then the three board files; `gen/*.js` is the readable source and matches the boards exactly).
 

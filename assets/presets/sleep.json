@@ -1,0 +1,43 @@
+{
+  "v": 1,
+  "id": "sleep",
+  "name": "Sleep",
+  "tagline": "Log · one night a day, 7-night average",
+  "kind": "log",
+  "category": "Body",
+  "icon": "bedtime",
+  "color": "purple",
+  "config": {
+    "primary": "slept",
+    "oneEntryPerDay": true
+  },
+  "fields": [
+    {
+      "key": "slept",
+      "label": "Slept",
+      "type": "duration",
+      "required": true,
+      "config": {
+        "max": 86400,
+        "softWarnPct": 60
+      }
+    },
+    {
+      "key": "quality",
+      "label": "Quality",
+      "type": "rating",
+      "config": {
+        "stars": 5
+      }
+    },
+    {
+      "key": "avg7",
+      "label": "Average, 7 nights",
+      "type": "calculated",
+      "formula": "avg_last(a, 7)",
+      "config": {
+        "chart": true
+      }
+    }
+  ]
+}

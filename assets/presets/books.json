@@ -1,0 +1,86 @@
+{
+  "v": 1,
+  "id": "books",
+  "name": "Books",
+  "tagline": "Collection · reading list and ratings",
+  "kind": "collection",
+  "category": "Collections",
+  "icon": "menu_book",
+  "color": "orange",
+  "config": {
+    "sort": "newest"
+  },
+  "fields": [
+    {
+      "key": "title",
+      "label": "Title",
+      "type": "text",
+      "required": true,
+      "role": "title",
+      "config": {
+        "maxLength": 120
+      }
+    },
+    {
+      "key": "author",
+      "label": "Author",
+      "type": "text",
+      "role": "subtitle"
+    },
+    {
+      "key": "cover",
+      "label": "Cover",
+      "type": "photo",
+      "role": "cover",
+      "config": {
+        "maxPhotos": 1
+      }
+    },
+    {
+      "key": "status",
+      "label": "Status",
+      "type": "singleSelect",
+      "required": true,
+      "role": "status",
+      "config": {
+        "options": [
+          {
+            "id": "want",
+            "label": "Want"
+          },
+          {
+            "id": "reading",
+            "label": "Reading"
+          },
+          {
+            "id": "done",
+            "label": "Done"
+          }
+        ]
+      }
+    },
+    {
+      "key": "rating",
+      "label": "Rating",
+      "type": "rating",
+      "role": "rating",
+      "config": {
+        "stars": 5
+      }
+    },
+    {
+      "key": "pages",
+      "label": "Pages",
+      "type": "number",
+      "role": "sum",
+      "config": {
+        "decimals": 0
+      }
+    },
+    {
+      "key": "finished",
+      "label": "Finished",
+      "type": "dateTime"
+    }
+  ]
+}

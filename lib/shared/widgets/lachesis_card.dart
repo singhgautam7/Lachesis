@@ -1,0 +1,229 @@
+import 'package:flutter/material.dart';
+
+import '../../core/motion/motion.dart';
+import '../../core/theme/app_theme.dart';
+import 'tracker_tile.dart';
+
+/// Card: radius 20, 1 dp `outlineVariant`, `surfaceContainer`, padding 16.
+/// With [onTap] it presses (scale .98) and shows ink.
+class LachesisCard extends StatelessWidget {
+  const LachesisCard({
+    required this.child,
+    this.padding = const EdgeInsets.all(LachesisSpace.cardPadding),
+    this.onTap,
+    this.onLongPress,
+    this.color,
+    this.semanticLabel,
+    super.key,
+  });
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+  final Color? color;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final RoundedRectangleBorder shape = RoundedRectangleBorder(
+      borderRadius: LachesisShape.cardR,
+      side: BorderSide(color: c.outlineVariant),
+    );
+    final Widget body = Material(
+      color: color ?? c.surfaceContainer,
+      animationDuration: Duration.zero,
+      shape: shape,
+      clipBehavior: Clip.antiAlias,
+      child: onTap == null && onLongPress == null
+          ? Padding(padding: padding, child: child)
+          : InkWell(
+              onTap: onTap,
+              onLongPress: onLongPress,
+              splashFactory: InkSparkle.splashFactory,
+              child: Padding(padding: padding, child: child),
+            ),
+    );
+    if (onTap == null && onLongPress == null) return semanticLabel == null ? body : Semantics(label: semanticLabel, child: body);
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      child: Pressable(kind: PressKind.card, haptic: false, child: body),
+    );
+  }
+}
+
+/// Rows in one card, 1 dp rules between them, no outer padding. Children are
+/// [LachesisRow]s, [SwitchRow]s or anything else that is a full row.
+class LachesisGroup extends StatelessWidget {
+  const LachesisGroup({required this.children, super.key});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color rule = Theme.of(context).colorScheme.outlineVariant;
+    return LachesisCard(
+      padding: EdgeInsets.zero,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          for (int i = 0; i < children.length; i++) ...<Widget>[if (i > 0) Divider(height: 1, thickness: 1, color: rule), children[i]],
+        ],
+      ),
+    );
+  }
+}
+
+/// One row: optional [tile] (a [TrackerTile] or any 40 dp leading), title,
+/// subtitle, [trailing] and a chevron. At least 48 dp, padding 12 by 16, 16 dp
+/// gap. Tapping shows ink; [onTap] null makes it a plain row.
+class LachesisRow extends StatelessWidget {
+  const LachesisRow({
+    required this.title,
+    this.subtitle,
+    this.tile,
+    this.leading,
+    this.trailing,
+    this.chevron = false,
+    this.onTap,
+    this.onLongPress,
+    this.titleColor,
+    super.key,
+  });
+
+  final String title;
+  final String? subtitle;
+
+  /// Icon and colour names, drawn as a [TrackerTile].
+  final ({String icon, String color})? tile;
+
+  /// Any leading widget, used when [tile] is null.
+  final Widget? leading;
+  final Widget? trailing;
+  final bool chevron;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+
+  /// Overrides the title colour (danger rows pass `scheme.error`).
+  final Color? titleColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme c = Theme.of(context).colorScheme;
+    final Widget content = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: LachesisSpace.tapTarget),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: LachesisSpace.lg, vertical: LachesisSpace.md),
+        child: Row(
+          children: <Widget>[
+            if (tile != null) ...<Widget>[
+              TrackerTile(icon: tile!.icon, color: tile!.color),
+              const SizedBox(width: LachesisSpace.lg),
+            ] else if (leading != null) ...<Widget>[leading!, const SizedBox(width: LachesisSpace.lg)],
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: <Widget>[
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: LachesisType.title.copyWith(color: titleColor ?? c.onSurface),
+                  ),
+                  if (subtitle != null)
+                    Text(
+                      subtitle!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: LachesisType.bodySmall.copyWith(color: c.onSurfaceVariant),
+                    ),
+                ],
+              ),
+            ),
+            if (trailing != null) ...<Widget>[const SizedBox(width: LachesisSpace.md), trailing!],
+            if (chevron) ...<Widget>[
+              const SizedBox(width: LachesisSpace.sm),
+              Icon(Icons.chevron_right_rounded, size: 20, color: c.onSurfaceVariant),
+            ],
+          ],
+        ),
+      ),
+    );
+    if (onTap == null && onLongPress == null) return content;
+    return Semantics(
+      button: true,
+      label: subtitle == null ? title : '$title, $subtitle',
+      excludeSemantics: true,
+      onTap: onTap,
+      child: InkWell(onTap: onTap, onLongPress: onLongPress, child: content),
+    );
+  }
+}
+
+/// A [LachesisRow] with a switch. The whole row toggles. The switch look
+/// (check in the thumb) comes from the theme.
+class SwitchRow extends StatelessWidget {
+  const SwitchRow({required this.title, required this.value, required this.onChanged, this.subtitle, this.tile, super.key});
+
+  final String title;
+  final String? subtitle;
+  final bool value;
+
+  /// Null disables the row.
+  final ValueChanged<bool>? onChanged;
+  final ({String icon, String color})? tile;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget row = LachesisRow(
+      title: title,
+      subtitle: subtitle,
+      tile: tile,
+      trailing: ExcludeSemantics(
+        child: Switch(value: value, onChanged: onChanged),
+      ),
+      onTap: onChanged == null ? null : () => onChanged!(!value),
+    );
+    return Semantics(toggled: value, child: row);
+  }
+}
+
+/// A label with its value on the right: "Average", "72.4 kg". Tabular.
+class StatRow extends StatelessWidget {
+  const StatRow({required this.label, required this.value, this.valueColor, super.key});
+
+  final String label;
+  final String value;
+  final Color? valueColor;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme c = Theme.of(context).colorScheme;
+    return MergeSemantics(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: LachesisSpace.tapTarget),
+        child: Row(
+          children: <Widget>[
+            Expanded(
+              child: Text(label, style: LachesisType.bodySmall.copyWith(color: c.onSurfaceVariant)),
+            ),
+            const SizedBox(width: LachesisSpace.md),
+            Flexible(
+              child: Text(
+                value,
+                textAlign: TextAlign.end,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: LachesisType.title.copyWith(color: valueColor ?? c.onSurface),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

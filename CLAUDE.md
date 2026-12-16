@@ -2,7 +2,7 @@
 
 Offline Android app to track anything: numbers, moments, counts, streaks, countdowns, collections, expiry dates. Package `com.grs.lachesis`. No account, no analytics, no ads, no internet permission. Sibling of Kuber (expenses), Horae (clock) and Mull.
 
-**Status: planning.** No app code yet. `specs/plan.md` needs approval before Phase 1. Anything below about code is the rule to build by. Update this file as each phase lands.
+**Status: building.** The plan is approved, all phases run together (2026-12-16). Foundations are done (kit, formula, data, native). Screens are in progress in `lib/features`.
 
 ## Read before you start
 
@@ -14,6 +14,8 @@ Offline Android app to track anything: numbers, moments, counts, streaks, countd
 | `specs/data-model.md` | **Before touching collections, fields, units or backup** |
 | `specs/formula-engine.md` | **Before touching calculated fields** |
 | `specs/presets.md` | Presets and sample data |
+| `specs/contracts.md` | Routes, native bridge, snapshot shape |
+| `specs/ui-kit.md`, `specs/data-api.md` | Every public widget and provider. Generated, rerun `python3 tool/api_docs.py` after changing one |
 | `specs/design/Lachesis project setup-project/HANDOFF.md` | Palette, icon, components, motion. Screens are the `.dc.html` files, readable source in `gen/*.js` |
 | `/Users/gautam/Desktop/Projects/Personal/Mull/specs/app-polish/app-polish-prompt-v2.md` | Family motion and polish rules, parts B, D, F, H, L, N |
 

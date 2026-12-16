@@ -1,0 +1,85 @@
+{
+  "v": 1,
+  "id": "mood",
+  "name": "Mood",
+  "tagline": "Log · mood, energy and what affected it",
+  "kind": "log",
+  "category": "Habits",
+  "icon": "mood",
+  "color": "amber",
+  "config": {
+    "primary": "mood"
+  },
+  "fields": [
+    {
+      "key": "mood",
+      "label": "Mood",
+      "type": "singleSelect",
+      "required": true,
+      "config": {
+        "chartAsScale": true,
+        "options": [
+          {
+            "id": "great",
+            "label": "Great"
+          },
+          {
+            "id": "good",
+            "label": "Good"
+          },
+          {
+            "id": "okay",
+            "label": "Okay"
+          },
+          {
+            "id": "low",
+            "label": "Low"
+          },
+          {
+            "id": "rough",
+            "label": "Rough"
+          }
+        ]
+      }
+    },
+    {
+      "key": "energy",
+      "label": "Energy",
+      "type": "slider",
+      "config": {
+        "min": 1,
+        "max": 10,
+        "step": 1
+      }
+    },
+    {
+      "key": "affected",
+      "label": "What affected it",
+      "type": "multiSelect",
+      "config": {
+        "options": [
+          {
+            "id": "sleep",
+            "label": "Sleep"
+          },
+          {
+            "id": "work",
+            "label": "Work"
+          },
+          {
+            "id": "people",
+            "label": "People"
+          },
+          {
+            "id": "exercise",
+            "label": "Exercise"
+          },
+          {
+            "id": "health",
+            "label": "Health"
+          }
+        ]
+      }
+    }
+  ]
+}

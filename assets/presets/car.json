@@ -1,0 +1,96 @@
+{
+  "v": 1,
+  "id": "car",
+  "name": "Car service & fuel",
+  "tagline": "Log · mileage and costs",
+  "kind": "log",
+  "category": "Life",
+  "icon": "directions_car",
+  "color": "orange",
+  "config": {
+    "primary": "odometer"
+  },
+  "fields": [
+    {
+      "key": "type",
+      "label": "Type",
+      "type": "singleSelect",
+      "required": true,
+      "config": {
+        "options": [
+          {
+            "id": "fuel",
+            "label": "Fuel"
+          },
+          {
+            "id": "service",
+            "label": "Service"
+          },
+          {
+            "id": "repair",
+            "label": "Repair"
+          }
+        ]
+      }
+    },
+    {
+      "key": "odometer",
+      "label": "Odometer",
+      "type": "number",
+      "unit": "km",
+      "required": true,
+      "config": {
+        "decimals": 0,
+        "min": 0,
+        "max": 2000000
+      }
+    },
+    {
+      "key": "fuel",
+      "label": "Fuel",
+      "type": "number",
+      "unit": "L",
+      "config": {
+        "decimals": 2
+      }
+    },
+    {
+      "key": "cost",
+      "label": "Cost",
+      "type": "number",
+      "config": {
+        "decimals": 2
+      }
+    },
+    {
+      "key": "receipt",
+      "label": "Receipt",
+      "type": "photo",
+      "config": {
+        "maxPhotos": 1
+      }
+    },
+    {
+      "key": "distance",
+      "label": "Distance",
+      "type": "calculated",
+      "unit": "km",
+      "formula": "delta(a)",
+      "config": {
+        "decimals": 0,
+        "chart": true
+      }
+    },
+    {
+      "key": "mileage",
+      "label": "Mileage",
+      "type": "calculated",
+      "unit": "km/L",
+      "formula": "round(delta(a + 0*b) / b, 1)",
+      "config": {
+        "decimals": 1,
+        "chart": true
+      }
+    }
+  ]
+}

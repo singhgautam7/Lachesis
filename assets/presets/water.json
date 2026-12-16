@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "id": "water",
+  "name": "Water",
+  "tagline": "Counter · daily goal",
+  "kind": "counter",
+  "category": "Habits",
+  "icon": "water_drop",
+  "color": "blue",
+  "config": {
+    "step": 1,
+    "unit": "glasses",
+    "target": 8,
+    "targetIs": "goal"
+  },
+  "fields": []
+}

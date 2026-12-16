@@ -1,0 +1,37 @@
+{
+  "v": 1,
+  "id": "relationship",
+  "name": "Relationship",
+  "tagline": "Milestone · days together and anniversaries",
+  "kind": "milestone",
+  "category": "Life",
+  "icon": "favorite",
+  "color": "pink",
+  "config": {
+    "anniversaries": [
+      "yearly",
+      "every100",
+      "every1000"
+    ]
+  },
+  "fields": [
+    {
+      "key": "what",
+      "label": "What happened",
+      "type": "text",
+      "required": true,
+      "role": "title",
+      "config": {
+        "maxLength": 80
+      }
+    },
+    {
+      "key": "photos",
+      "label": "Photos",
+      "type": "photo",
+      "config": {
+        "maxPhotos": 4
+      }
+    }
+  ]
+}

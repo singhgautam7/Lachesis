@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lachesis</string>
+    <string name="widget_counter_name">Counter</string>
+    <string name="widget_counter_desc">A count with a +1 button.</string>
+    <string name="widget_since_name">Days since</string>
+    <string name="widget_since_desc">Days since the last time.</string>
+    <string name="widget_countdown_name">Countdown</string>
+    <string name="widget_countdown_desc">Days to a date.</string>
+    <string name="widget_latest_name">Latest value</string>
+    <string name="widget_latest_desc">The latest number with a sparkline.</string>
+    <string name="widget_due_name">Due soon</string>
+    <string name="widget_due_desc">What is due next.</string>
+</resources>

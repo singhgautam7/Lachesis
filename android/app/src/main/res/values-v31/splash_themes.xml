@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fixed light and dark splash themes, chosen by MainActivity.syncSplashTheme() so the
+     splash follows the app's own theme setting. Style names are persisted by the system: never rename. -->
+<resources>
+    <style name="LachesisSplashLight" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowSplashScreenBackground">#E0E0FF</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_light</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">#E0E0FF</item>
+    </style>
+    <style name="LachesisSplashDark" parent="@android:style/Theme.Black.NoTitleBar">
+        <item name="android:windowSplashScreenBackground">#0F1240</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_dark</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">#0F1240</item>
+    </style>
+</resources>

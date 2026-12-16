@@ -1,0 +1,15 @@
+{
+  "v": 1,
+  "id": "cigarettes",
+  "name": "Cigarettes",
+  "tagline": "Counter · daily limit",
+  "kind": "counter",
+  "category": "Habits",
+  "icon": "smoking_rooms",
+  "color": "red",
+  "config": {
+    "step": 1,
+    "targetIs": "limit"
+  },
+  "fields": []
+}

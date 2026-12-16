@@ -1,0 +1,111 @@
+import 'package:flutter/material.dart';
+
+import '../../core/theme/app_theme.dart';
+import '../../core/utils/insets.dart';
+import 'app_button.dart';
+import 'lachesis_header.dart';
+
+/// A form page (add, edit, create): a header with a close button, a scroll
+/// area, and one sticky button row. The row sits under the scroll area in the
+/// layout, never over a field. A 24 dp surface gradient fades the end of the
+/// scroll area. Under the buttons: system bar inset plus 16 dp, or 16 dp while
+/// the keyboard is open.
+class LachesisFormScaffold extends StatelessWidget {
+  const LachesisFormScaffold({
+    required this.title,
+    required this.onClose,
+    required this.children,
+    required this.submitLabel,
+    required this.onSubmit,
+    this.headerActions = const <Widget>[],
+    this.subtitle,
+    this.secondary,
+    this.isLoading = false,
+    this.submitIcon,
+    this.controller,
+    super.key,
+  });
+
+  final String title;
+  final String? subtitle;
+  final VoidCallback onClose;
+
+  /// The form, top to bottom. Padded 20 on the sides.
+  final List<Widget> children;
+  final String submitLabel;
+
+  /// Null disables the button (form not valid yet).
+  final VoidCallback? onSubmit;
+  final bool isLoading;
+  final IconData? submitIcon;
+  final List<Widget> headerActions;
+
+  /// A second button beside submit (outline, equal width).
+  final Widget? secondary;
+  final ScrollController? controller;
+
+  /// Fade at the end of the scroll area.
+  static const double fade = 24;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color surface = Theme.of(context).colorScheme.surface;
+    final bool keyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final double below = keyboard ? LachesisSpace.lg : systemNavBarInset(context) + LachesisSpace.lg;
+    return LachesisScaffold(
+      header: LachesisHeader(
+        title: title,
+        subtitle: subtitle,
+        onBack: onClose,
+        backIcon: Icons.close_rounded,
+        backLabel: 'Close',
+        actions: headerActions,
+      ),
+      body: Column(
+        children: <Widget>[
+          Expanded(
+            child: Stack(
+              children: <Widget>[
+                ListView(
+                  controller: controller,
+                  padding: const EdgeInsets.fromLTRB(LachesisSpace.screenMargin, 0, LachesisSpace.screenMargin, fade + LachesisSpace.sm),
+                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                  children: <Widget>[LachesisScaffold.gap(), ...children],
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: fade,
+                  child: IgnorePointer(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: <Color>[surface.withValues(alpha: 0), surface],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(LachesisSpace.screenMargin, 0, LachesisSpace.screenMargin, below),
+            child: Row(
+              spacing: LachesisSpace.md,
+              children: <Widget>[
+                if (secondary != null) Expanded(child: secondary!),
+                Expanded(
+                  child: AppButton(label: submitLabel, icon: submitIcon, onPressed: onSubmit, isLoading: isLoading, fullWidth: true),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

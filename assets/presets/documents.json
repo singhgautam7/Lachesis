@@ -1,0 +1,60 @@
+{
+  "v": 1,
+  "id": "documents",
+  "name": "Documents expiry",
+  "tagline": "Expiry · passports, licences, cards",
+  "kind": "expiry",
+  "category": "Documents",
+  "icon": "badge",
+  "color": "blue",
+  "config": {},
+  "fields": [
+    {
+      "key": "document",
+      "label": "Document",
+      "type": "text",
+      "required": true,
+      "role": "title",
+      "config": {
+        "maxLength": 60
+      }
+    },
+    {
+      "key": "expires_on",
+      "label": "Expires on",
+      "type": "dateTime",
+      "required": true,
+      "role": "expiry",
+      "config": {
+        "allowFuture": true
+      }
+    },
+    {
+      "key": "valid_since",
+      "label": "Valid since",
+      "type": "dateTime",
+      "role": "start"
+    },
+    {
+      "key": "number",
+      "label": "Number",
+      "type": "text",
+      "config": {
+        "masked": true
+      }
+    },
+    {
+      "key": "issued_at",
+      "label": "Issued at",
+      "type": "text"
+    },
+    {
+      "key": "photo",
+      "label": "Photo",
+      "type": "photo",
+      "config": {
+        "maxPhotos": 2
+      }
+    }
+  ]
+}

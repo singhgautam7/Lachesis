@@ -1,0 +1,44 @@
+{
+  "v": 1,
+  "id": "haircut",
+  "name": "Haircut & grooming",
+  "tagline": "Moment log · predicts the next one",
+  "kind": "momentLog",
+  "category": "Body",
+  "icon": "content_cut",
+  "color": "purple",
+  "config": {
+    "predict": true
+  },
+  "fields": [
+    {
+      "key": "tags",
+      "label": "Tags",
+      "type": "multiSelect",
+      "config": {
+        "options": [
+          {
+            "id": "same_barber",
+            "label": "Same barber"
+          },
+          {
+            "id": "trim",
+            "label": "Trim"
+          },
+          {
+            "id": "beard",
+            "label": "Beard too"
+          }
+        ]
+      }
+    },
+    {
+      "key": "photo",
+      "label": "Photo",
+      "type": "photo",
+      "config": {
+        "maxPhotos": 2
+      }
+    }
+  ]
+}

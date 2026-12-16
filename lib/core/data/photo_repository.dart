@@ -1,0 +1,98 @@
+import 'dart:io';
+
+import 'package:isar_community/isar.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+
+import '../model/photo.dart';
+import 'revisions.dart';
+
+/// Where photo files live: `<documents>/photos/<trackerId>/`.
+abstract final class PhotoPaths {
+  /// Tests point this at a temp folder.
+  static Directory? documentsOverride;
+
+  static Future<Directory> documents() async => documentsOverride ?? await getApplicationDocumentsDirectory();
+  static Future<Directory> root() async => Directory(p.join((await documents()).path, 'photos'));
+  static Future<Directory> dirFor(int trackerId) async =>
+      Directory(p.join((await root()).path, '$trackerId'));
+  static Future<File> file(int trackerId, String name) async =>
+      File(p.join((await dirFor(trackerId)).path, name));
+}
+
+/// A photo that has been processed to disk but has no row yet. It is committed
+/// only when the entry is saved.
+class StagedPhoto {
+  const StagedPhoto({
+    required this.trackerId,
+    required this.fieldNo,
+    required this.fileName,
+    required this.thumbName,
+    this.width = 0,
+    this.height = 0,
+    this.bytes = 0,
+    this.originalBytes = 0,
+    this.isCompressed = true,
+    this.isSample = false,
+  });
+  final int trackerId, fieldNo;
+  final String fileName, thumbName;
+  final int width, height, bytes, originalBytes;
+  final bool isCompressed, isSample;
+
+  Photo toPhoto(int entryId) => Photo()
+    ..entryId = entryId
+    ..trackerId = trackerId
+    ..fieldNo = fieldNo
+    ..fileName = fileName
+    ..thumbName = thumbName
+    ..width = width
+    ..height = height
+    ..bytes = bytes
+    ..originalBytes = originalBytes
+    ..isCompressed = isCompressed
+    ..isSample = isSample;
+}
+
+class PhotoRepository {
+  PhotoRepository(this.isar, this.gate);
+  final Isar isar;
+  final LockGate gate;
+
+  Future<List<Photo>> forEntry(int entryId) async {
+    final list = await isar.photos.filter().entryIdEqualTo(entryId).sortByCreatedAt().findAll();
+    // A locked tracker's photos are not handed out.
+    return [for (final ph in list) if (gate.canRead(ph.trackerId)) ph];
+  }
+
+  Future<List<Photo>> forTracker(int trackerId, {int? fieldNo}) async {
+    if (!gate.canRead(trackerId)) return const [];
+    final q = isar.photos.filter().trackerIdEqualTo(trackerId);
+    final r = fieldNo == null ? q : q.and().fieldNoEqualTo(fieldNo);
+    return r.sortByCreatedAtDesc().findAll();
+  }
+
+  /// Fires on any photo change of the tracker.
+  Stream<void> watchTracker(int trackerId) =>
+      isar.photos.filter().trackerIdEqualTo(trackerId).watchLazy(fireImmediately: true);
+
+  Stream<void> watchEntry(int entryId) =>
+      isar.photos.filter().entryIdEqualTo(entryId).watchLazy(fireImmediately: true);
+
+  Future<File> file(Photo ph) => PhotoPaths.file(ph.trackerId, ph.fileName);
+  Future<File> thumb(Photo ph) => PhotoPaths.file(ph.trackerId, ph.thumbName);
+
+  static Future<void> deleteFiles(Iterable<Photo> photos) async {
+    for (final ph in photos) {
+      for (final n in [ph.fileName, ph.thumbName]) {
+        try {
+          final f = await PhotoPaths.file(ph.trackerId, n);
+          if (f.existsSync()) await f.delete();
+        } catch (_) {}
+      }
+    }
+  }
+
+  static Future<void> discardStaged(Iterable<StagedPhoto> staged) =>
+      deleteFiles([for (final s in staged) s.toPhoto(0)]);
+}
