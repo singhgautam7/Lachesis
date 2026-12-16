@@ -24,18 +24,11 @@ import '../lock/lock_host.dart';
 /// Trackers and entries on this phone, for the Backup card.
 final backupStatsProvider = FutureProvider.autoDispose<({int trackers, int entries})>((ref) async {
   final repo = ref.read(trackerRepositoryProvider);
-  final entries = ref.read(entryRepositoryProvider);
   final all = [...await repo.active(), ...await repo.archived()];
-  var n = 0;
-  for (final t in all) {
-    n += await entries.count(t.id);
-  }
-  return (trackers: all.length, entries: n);
+  return (trackers: all.length, entries: await ref.read(entryRepositoryProvider).total());
 });
 
 final csvRowsProvider = FutureProvider.autoDispose.family<int, int>((ref, id) => ref.read(entryRepositoryProvider).count(id));
-
-String _n(int n, String one, [String? many]) => '$n ${n == 1 ? one : (many ?? '${one}s')}';
 
 enum _Phase { idle, exporting, restoring }
 
@@ -124,7 +117,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       ref.invalidate(backupStatsProvider);
       if (mounted) {
         setState(() => _outcome = _Outcome.ok(
-            '${_n(r.trackers, 'tracker')}, ${_n(r.entries, 'entry', 'entries')} and ${_n(r.photos, 'photo')} are back.'));
+            '${countText(r.trackers, 'tracker')}, ${countText(r.entries, 'entry', 'entries')} and ${countText(r.photos, 'photo')} are back.'));
       }
     } on BackupException catch (e) {
       if (mounted) setState(() => _outcome = _Outcome.fail("Can't restore this file", '${e.message} Nothing on this phone was changed.'));
@@ -156,11 +149,11 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                       children: [
                         Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: LachesisType.menu.copyWith(color: c.onSurface)),
                         Text(
-                          'Made with v${info.appVersion} · ${formatDay(d)} · ${_n(info.counts.trackers, 'tracker')}',
+                          'Made with v${info.appVersion} · ${formatDay(d)} · ${countText(info.counts.trackers, 'tracker')}',
                           style: LachesisType.caption.copyWith(color: c.onSurfaceVariant),
                         ),
                         Text(
-                          '${_n(info.counts.entries, 'entry', 'entries')} · ${_n(info.counts.photos, 'photo')}',
+                          '${countText(info.counts.entries, 'entry', 'entries')} · ${countText(info.counts.photos, 'photo')}',
                           style: LachesisType.caption.copyWith(color: c.onSurfaceVariant),
                         ),
                       ],
@@ -229,7 +222,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
                 const SizedBox(height: 2),
                 stats == null
                     ? const Skeleton(width: 180, height: 14)
-                    : Text('${_n(stats.trackers, 'tracker')} · ${_n(stats.entries, 'entry', 'entries')} · photos included',
+                    : Text('${countText(stats.trackers, 'tracker')} · ${countText(stats.entries, 'entry', 'entries')} · photos included',
                         style: LachesisType.bodySmall.copyWith(color: c.onSurfaceVariant)),
                 const SizedBox(height: 14),
                 if (_phase == _Phase.exporting) ...[
@@ -292,7 +285,7 @@ class _CsvRow extends ConsumerWidget {
     return LachesisRow(
       tile: (icon: tracker.icon, color: tracker.color),
       title: tracker.name,
-      subtitle: tracker.isLocked ? 'Locked' : (rows == null ? null : _n(rows, 'row')),
+      subtitle: tracker.isLocked ? 'Locked' : (rows == null ? null : countText(rows, 'row')),
       trailing: Icon(tracker.isLocked ? Icons.lock_rounded : Icons.download_rounded, size: 20, color: tracker.isLocked ? c.onSurfaceVariant : c.primary),
       onTap: onTap,
     );

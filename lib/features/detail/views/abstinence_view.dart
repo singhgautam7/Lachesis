@@ -72,7 +72,7 @@ class AbstinenceView extends ConsumerWidget {
             ]),
           )
         else
-          BigNumber(value: '${s.current}', label: 'Without ${d.tracker.name}', unit: s.current == 1 ? 'day' : 'days', sub: 'Since ${formatDay(s.lastSlipDay ?? start, weekday: true)}'),
+          BigNumber(value: '${s.current}', label: 'Without ${d.tracker.name.replaceFirst(RegExp(r'^no ', caseSensitive: false), '')}', unit: s.current == 1 ? 'day' : 'days', sub: 'Since ${formatDay(s.lastSlipDay ?? start, weekday: true)}'),
         if (!again)
           LachesisCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

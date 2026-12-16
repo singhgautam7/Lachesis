@@ -130,14 +130,14 @@ class LachesisRow extends StatelessWidget {
                 children: <Widget>[
                   Text(
                     title,
-                    maxLines: 1,
+                    maxLines: MediaQuery.textScalerOf(context).scale(10) > 15 ? 3 : 1,
                     overflow: TextOverflow.ellipsis,
                     style: LachesisType.title.copyWith(color: titleColor ?? c.onSurface),
                   ),
                   if (subtitle != null)
                     Text(
                       subtitle!,
-                      maxLines: 2,
+                      maxLines: MediaQuery.textScalerOf(context).scale(10) > 15 ? 5 : 2,
                       overflow: TextOverflow.ellipsis,
                       style: LachesisType.bodySmall.copyWith(color: c.onSurfaceVariant),
                     ),

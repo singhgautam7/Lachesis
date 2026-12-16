@@ -83,6 +83,7 @@ class _CollectionViewState extends ConsumerState<CollectionView> {
               if (opts.isNotEmpty)
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
+                  clipBehavior: Clip.none,
                   child: Row(children: [
                     LachesisChip(label: 'All', count: d.entries.length, selected: _status == null, onTap: () => setState(() => _status = null)),
                     for (final o in opts)

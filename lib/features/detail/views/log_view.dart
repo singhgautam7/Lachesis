@@ -254,7 +254,7 @@ class _LineChart extends StatelessWidget {
                       leftTitles: AxisTitles(
                         sideTitles: SideTitles(
                           showTitles: true,
-                          reservedSize: 40,
+                          reservedSize: MediaQuery.textScalerOf(context).scale(28) + 12,
                           interval: iv,
                           minIncluded: false,
                           maxIncluded: false,
@@ -267,7 +267,7 @@ class _LineChart extends StatelessWidget {
                       bottomTitles: AxisTitles(
                         sideTitles: SideTitles(
                           showTitles: true,
-                          reservedSize: 22,
+                          reservedSize: MediaQuery.textScalerOf(context).scale(16) + 6,
                           interval: maxX == 0 ? 1 : maxX / 2,
                           getTitlesWidget: (v, m) {
                             final i = data.spots.indexWhere((s) => s.x >= v - 0.01);

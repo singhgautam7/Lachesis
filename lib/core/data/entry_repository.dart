@@ -108,6 +108,9 @@ class EntryRepository {
   static Future<List<Entry>> Function(Isar) _loader(int trackerId) =>
       (i) => i.entrys.where().trackerIdEqualToAnyTimestamp(trackerId).findAll();
 
+  /// Every entry on the phone, locked trackers included: a number, never a value.
+  Future<int> total() => isar.entrys.count();
+
   Future<int> count(int trackerId) async =>
       gate.canRead(trackerId) ? isar.entrys.where().trackerIdEqualToAnyTimestamp(trackerId).count() : 0;
 

@@ -48,9 +48,9 @@ class _WidgetConfiguratorState extends ConsumerState<WidgetConfigurator> {
   bool _wide = true;
   bool get _placed => widget.widgetId != null;
 
-  String get _json => jsonEncode({
+  String _json(int? tracker) => jsonEncode({
     'kind': _kind,
-    'trackerId': _kind == 'due' ? null : _tracker,
+    'trackerId': _kind == 'due' ? null : tracker,
     'style': _style,
     'thread': _thread,
   });
@@ -63,11 +63,11 @@ class _WidgetConfiguratorState extends ConsumerState<WidgetConfigurator> {
     }
   }
 
-  Future<void> _submit() async {
+  Future<void> _submit(int? tracker) async {
     if (_placed) {
-      await NativeBridge.saveWidgetConfig(widget.widgetId!, _json);
+      await NativeBridge.saveWidgetConfig(widget.widgetId!, _json(tracker));
       await NativeBridge.finishWidgetConfig(true);
-    } else if (!await NativeBridge.pinWidget(_kind, _json) && mounted) {
+    } else if (!await NativeBridge.pinWidget(_kind, _json(tracker)) && mounted) {
       showLachesisSnackBar(
         context,
         'Your launcher did not take it. Add it from the home screen widget list instead.',
@@ -112,7 +112,7 @@ class _WidgetConfiguratorState extends ConsumerState<WidgetConfigurator> {
       for (final t in all)
         if (kinds.contains(t.kind)) t,
     ];
-    final chosen = options.where((t) => t.id == _tracker).firstOrNull;
+    final chosen = options.where((t) => t.id == _tracker).firstOrNull ?? options.where((t) => !t.isLocked).firstOrNull;
     final needsTracker = _kind != 'due';
     final bottom = systemNavBarInset(context) + LachesisSpace.lg;
     return PopScope(
@@ -253,7 +253,7 @@ class _WidgetConfiguratorState extends ConsumerState<WidgetConfigurator> {
               child: AppButton(
                 label: _placed ? 'Save' : 'Add to home screen',
                 fullWidth: true,
-                onPressed: needsTracker && chosen == null ? null : _submit,
+                onPressed: needsTracker && chosen == null ? null : () => _submit(chosen?.id),
               ),
             ),
           ],

@@ -136,7 +136,7 @@ class _SegmentedToggleState<T> extends State<SegmentedToggle<T>> with SingleTick
                         constraints: BoxConstraints(minHeight: height),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: Row(
+                          child: FittedBox(fit: BoxFit.scaleDown, child: Row(
                             mainAxisSize: MainAxisSize.min,
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: <Widget>[
@@ -175,7 +175,7 @@ class _SegmentedToggleState<T> extends State<SegmentedToggle<T>> with SingleTick
                                 ),
                               ],
                             ],
-                          ),
+                          )),
                         ),
                       ),
                     ),

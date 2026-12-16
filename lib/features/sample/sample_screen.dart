@@ -8,6 +8,7 @@ import '../../core/theme/colors.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/theme/typography.dart';
 import '../../core/utils/insets.dart';
+import '../../core/utils/formatters.dart';
 import '../../shared/widgets/widgets.dart';
 import '../settings/photo_storage_screen.dart';
 
@@ -15,8 +16,6 @@ import '../settings/photo_storage_screen.dart';
 final sampleCountsProvider = FutureProvider.autoDispose<SampleCounts>(
   (ref) => ref.read(sampleDataServiceProvider).counts(),
 );
-
-String _n(int n, String one, [String? many]) => '$n ${n == 1 ? one : (many ?? '${one}s')}';
 
 /// Load or remove the example trackers.
 class SampleScreen extends ConsumerStatefulWidget {
@@ -74,7 +73,7 @@ class _SampleScreenState extends ConsumerState<SampleScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'This deletes only the ${_n(have.trackers, 'sample tracker')}, their ${_n(have.entries, 'entry', 'entries')} and ${_n(have.photos, 'photo')}. '
+              'This deletes only the ${countText(have.trackers, 'sample tracker')}, their ${countText(have.entries, 'entry', 'entries')} and ${countText(have.photos, 'photo')}. '
               'Your own trackers, entries and photos stay exactly as they are.',
               style: LachesisType.body.copyWith(color: c.onSurfaceVariant),
             ),
@@ -99,7 +98,7 @@ class _SampleScreenState extends ConsumerState<SampleScreen> {
     if (!mounted) return;
     setState(() => _removing = false);
     if (r != null && r.kept > 0) {
-      showLachesisSnackBar(context, '${_n(r.kept, 'sample tracker')} kept because you added your own entries.');
+      showLachesisSnackBar(context, '${countText(r.kept, 'sample tracker')} kept because you added your own entries.');
     }
   }
 
@@ -133,7 +132,7 @@ class _SampleScreenState extends ConsumerState<SampleScreen> {
                           children: [
                             Text('Sample data is loaded', style: LachesisType.title.copyWith(color: c.onSurface)),
                             Text(
-                              '${_n(counts.trackers, 'tracker')} · ${_n(counts.entries, 'entry', 'entries')} · ${_n(counts.photos, 'photo')}',
+                              '${countText(counts.trackers, 'tracker')} · ${countText(counts.entries, 'entry', 'entries')} · ${countText(counts.photos, 'photo')}',
                               style: LachesisType.bodySmall.copyWith(color: c.onSurfaceVariant),
                             ),
                           ],

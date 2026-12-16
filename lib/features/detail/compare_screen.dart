@@ -95,7 +95,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
                             valueListenable: _pos,
                             builder: (_, p, _) => Stack(children: [
                               Positioned.fill(child: PhotoImage(b, size: 360, full: true)),
-                              Positioned.fill(child: ClipRect(child: Align(alignment: Alignment.centerLeft, widthFactor: p, child: SizedBox(width: box.maxWidth, height: box.maxHeight, child: PhotoImage(a, size: 360, full: true))))),
+                              Positioned.fill(child: ClipRect(clipper: _Before(p), child: PhotoImage(a, size: 360, full: true))),
                               Positioned(left: box.maxWidth * p - 1, top: 0, bottom: 0, width: 2, child: ColoredBox(color: c.surface)),
                               Positioned(
                                 left: box.maxWidth * p - 20,
@@ -132,4 +132,16 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
       body: LachesisScaffold(header: LachesisHeader(title: locked != null ? '' : 'Compare', onBack: () => Navigator.of(context).maybePop()), body: locked ?? body),
     );
   }
+}
+
+/// Shows the left [part] of the photo on top, so the one below shows on the right.
+class _Before extends CustomClipper<Rect> {
+  const _Before(this.part);
+  final double part;
+
+  @override
+  Rect getClip(Size size) => Rect.fromLTWH(0, 0, size.width * part, size.height);
+
+  @override
+  bool shouldReclip(_Before old) => old.part != part;
 }

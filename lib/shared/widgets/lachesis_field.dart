@@ -275,6 +275,14 @@ class PickerField extends StatelessWidget {
   Widget build(BuildContext context) {
     final ColorScheme c = Theme.of(context).colorScheme;
     final bool empty = value == null || value!.isEmpty;
+    // At a large font scale the value needs the room more than the icon does.
+    final bool large = MediaQuery.textScalerOf(context).scale(10) > 15;
+    final Widget text = Text(
+      empty ? (placeholder ?? '') : value!,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: LachesisType.body.copyWith(color: empty ? c.onSurfaceVariant : c.onSurface),
+    );
     return _FieldFrame(
       label: label,
       focused: false,
@@ -292,19 +300,14 @@ class PickerField extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 56),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: LachesisSpace.lg),
+              padding: EdgeInsets.symmetric(horizontal: large ? LachesisSpace.md : LachesisSpace.lg),
               child: Row(
                 children: <Widget>[
-                  if (icon != null) ...<Widget>[Icon(icon, size: 20, color: c.onSurfaceVariant), const SizedBox(width: LachesisSpace.md)],
+                  if (icon != null && !large) ...<Widget>[Icon(icon, size: 20, color: c.onSurfaceVariant), const SizedBox(width: LachesisSpace.md)],
                   Expanded(
-                    child: Text(
-                      empty ? (placeholder ?? '') : value!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: LachesisType.body.copyWith(color: empty ? c.onSurfaceVariant : c.onSurface),
-                    ),
+                    child: large ? FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: text) : text,
                   ),
-                  const SizedBox(width: LachesisSpace.sm),
+                  if (!large) const SizedBox(width: LachesisSpace.sm),
                   trailing ?? Icon(Icons.expand_more_rounded, size: 20, color: c.onSurfaceVariant),
                 ],
               ),

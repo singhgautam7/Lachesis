@@ -22,6 +22,8 @@ class ExpiryView extends ConsumerWidget {
     if (d == null) return const SizedBox();
     final c = context.scheme;
     final w = context.colors;
+    // The section title already says it, and the name needs the room.
+    final large = MediaQuery.textScalerOf(context).scale(10) > 15;
     final today = ref.watch(todayProvider);
     final id = trackerId;
     final dateField = d.role(FieldRole.expiry) ?? d.ofType(FieldType.dateTime);
@@ -57,8 +59,8 @@ class ExpiryView extends ConsumerWidget {
       bottom: AppButton(label: 'Add item', icon: Icons.add_rounded, fullWidth: true, onPressed: () => context.push('/tracker/$id/log')),
       children: [
         if (rows.isEmpty) const SizedBox(height: 280, child: EmptyState(title: 'Nothing to track yet', message: 'Add a passport, a medicine, a card. Dates sort themselves.')),
-        if (expired.isNotEmpty) sec('Expired', group(expired, (_) => StatusPill('Expired', fill: c.errorContainer, color: c.onErrorContainer)), count: expired.length),
-        if (soonL.isNotEmpty) sec('Expiring soon', group(soonL, (_) => StatusPill('Soon', fill: w.warningContainer, color: w.onWarningContainer)), count: soonL.length),
+        if (expired.isNotEmpty) sec('Expired', group(expired, (_) => large ? null : StatusPill('Expired', fill: c.errorContainer, color: c.onErrorContainer)), count: expired.length),
+        if (soonL.isNotEmpty) sec('Expiring soon', group(soonL, (_) => large ? null : StatusPill('Soon', fill: w.warningContainer, color: w.onWarningContainer)), count: soonL.length),
         if (later.isNotEmpty) sec('Later', group(later, (_) => null), count: later.length),
       ],
     );

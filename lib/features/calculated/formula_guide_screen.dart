@@ -20,7 +20,7 @@ class FormulaGuideScreen extends StatelessWidget {
         header: LachesisHeader(title: 'Calculated fields', onBack: () => Navigator.of(context).maybePop()),
         body: Column(children: [
           Expanded(
-            child: ListView(
+            child: Stack(children: [ListView(
               padding: const EdgeInsets.fromLTRB(LachesisSpace.screenMargin, 0, LachesisSpace.screenMargin, 24),
               children: [
                 LachesisScaffold.gap(),
@@ -73,6 +73,8 @@ class FormulaGuideScreen extends StatelessWidget {
                 ),
               ],
             ),
+              const Positioned(left: 0, right: 0, bottom: 0, height: LachesisFormScaffold.fade, child: BottomFade()),
+            ]),
           ),
           Padding(
             padding: EdgeInsets.fromLTRB(LachesisSpace.screenMargin, 0, LachesisSpace.screenMargin, below),

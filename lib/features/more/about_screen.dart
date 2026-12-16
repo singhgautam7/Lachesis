@@ -27,10 +27,11 @@ class AboutScreen extends ConsumerWidget {
     final c = context.scheme;
     final tint = context.colors;
     final version = ref.watch(appVersionProvider).valueOrNull ?? '1.0.0';
-    Widget dot(String name) => Container(
+    Widget dot(String name, IconData icon) => Container(
           width: 40,
           height: 40,
           decoration: BoxDecoration(color: tint.tile(name).$1, borderRadius: LachesisShape.mediumR),
+          child: Icon(icon, size: 22, color: tint.tile(name).$2),
         );
     final prose = LachesisType.body.copyWith(height: 26 / 16);
     return LachesisScaffold(
@@ -63,9 +64,9 @@ class AboutScreen extends ConsumerWidget {
           const SizedBox(height: LachesisSpace.xl),
           const SectionHeader(label: 'The family'),
           LachesisGroup(children: [
-            LachesisRow(leading: dot('blue'), title: 'Kuber', subtitle: 'Expense manager'),
-            LachesisRow(leading: dot('amber'), title: 'Horae', subtitle: 'Clock'),
-            LachesisRow(leading: dot('teal'), title: 'Mull'),
+            LachesisRow(leading: dot('blue', Icons.account_balance_wallet_rounded), title: 'Kuber', subtitle: 'Expense manager'),
+            LachesisRow(leading: dot('amber', Icons.schedule_rounded), title: 'Horae', subtitle: 'Clock'),
+            LachesisRow(leading: dot('teal', Icons.menu_book_rounded), title: 'Mull', subtitle: 'Dictionary'),
           ]),
           const SizedBox(height: LachesisSpace.xl),
           LachesisGroup(children: [

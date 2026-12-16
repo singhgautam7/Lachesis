@@ -1,5 +1,7 @@
 import 'package:intl/intl.dart';
 
+import '../domain/anniversaries.dart' show groupThousands;
+
 import '../model/config.dart';
 import '../model/enums.dart';
 import '../model/entry.dart';
@@ -140,3 +142,6 @@ String formatDaysSpan(int days) {
   if (days < 0) return '$body ago';
   return a <= 120 ? 'in $body' : body;
 }
+
+/// "1,210 entries", "1 photo".
+String countText(int n, String one, [String? many]) => '${groupThousands(n)} ${n == 1 ? one : (many ?? '${one}s')}';

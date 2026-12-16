@@ -105,9 +105,9 @@ class AppButton extends StatelessWidget {
           SizedBox(width: 20, height: 20, child: ShapeLoader(size: 20, color: fg))
         else if (icon != null && !iconAfterLabel) ...<Widget>[iconWidget, const SizedBox(width: 8)],
         if (isLoading) const SizedBox(width: 8),
-        // Flexible so a long label at a large font scale ellipsises.
+        // Shrinks to fit at a large font scale.
         Flexible(
-          child: Text(label, style: textStyle, overflow: TextOverflow.ellipsis, maxLines: 1),
+          child: FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: textStyle, maxLines: 1)),
         ),
         if (!isLoading && icon != null && iconAfterLabel) ...<Widget>[const SizedBox(width: 8), iconWidget],
       ],

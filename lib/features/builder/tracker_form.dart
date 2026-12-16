@@ -8,7 +8,6 @@ import '../../core/motion/motion.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/day.dart';
 import '../../core/utils/formatters.dart';
-import '../../core/utils/icon_mapper.dart';
 import '../../shared/widgets/widgets.dart';
 import 'builder_state.dart';
 import 'field_editor.dart';
@@ -57,7 +56,6 @@ class _BasicsState extends ConsumerState<_Basics> {
           child: PickerField(
             label: 'Icon and colour',
             value: 'Change',
-            icon: iconFor(icon),
             onTap: () async {
               final r = await showLachesisSheet<({String icon, String color})>(
                 context: context,
