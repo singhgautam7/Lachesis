@@ -16,7 +16,7 @@ void main() {
       String s(List<int> us) {
         us.sort();
         String ms(int i) => (us[i] / 1000).toStringAsFixed(1);
-        return 'p50 ${ms(us.length ~/ 2)} p90 ${ms(us.length * 9 ~/ 10)} max ${ms(us.length - 1)} over16 ${us.where((u) => u > 16667).length}';
+        return 'p50 ${ms(us.length ~/ 2)} p90 ${ms(us.length * 9 ~/ 10)} max ${ms(us.length - 1)} over8 ${us.where((u) => u > 8333).length} over16 ${us.where((u) => u > 16667).length}';
       }
 
       debugPrint('FRAMES ${frames.length} | build ${s([for (final f in frames) f.buildDuration.inMicroseconds])} | raster ${s([for (final f in frames) f.rasterDuration.inMicroseconds])}');

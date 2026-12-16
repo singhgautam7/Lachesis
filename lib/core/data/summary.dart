@@ -1,4 +1,5 @@
 import '../model/enums.dart';
+import '../utils/day.dart';
 import '../utils/formatters.dart';
 
 /// The soonest expiry item of an expiry tracker.
@@ -93,6 +94,7 @@ class DueItem {
     required this.trackerId,
     required this.trackerName,
     required this.kind,
+    required this.from,
     required this.day,
     required this.label,
     this.entryId,
@@ -100,7 +102,16 @@ class DueItem {
   final int trackerId;
   final String trackerName;
   final DueKind kind;
+
+  /// Where the wait for [day] began: the last visit, the day the countdown was set.
+  final int from;
   final int day;
+
+  /// How much of the wait has passed, 4 to 100 so a new one still shows.
+  double percent(int today) {
+    final span = daysBetweenDays(from, day);
+    return span <= 0 ? 100 : (daysBetweenDays(from, today) / span * 100).clamp(4, 100).toDouble();
+  }
 
   /// The row text, [days] from today: "Passport expires · in 9 days". A label that is only the name is left out.
   String line(int days) {

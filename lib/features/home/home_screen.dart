@@ -155,7 +155,7 @@ class _DueSection extends ConsumerWidget {
             children: [
               for (var i = 0; i < shown.length; i++) ...[
                 if (i > 0) Divider(height: 1, thickness: 1, color: c.outlineVariant),
-                _DueRow(item: shown[i], tracker: map[shown[i].trackerId], days: daysBetweenDays(today, shown[i].day)),
+                _DueRow(item: shown[i], tracker: map[shown[i].trackerId], today: today),
               ],
             ],
           ),
@@ -166,16 +166,16 @@ class _DueSection extends ConsumerWidget {
 }
 
 class _DueRow extends StatelessWidget {
-  const _DueRow({required this.item, required this.tracker, required this.days});
+  const _DueRow({required this.item, required this.tracker, required this.today});
 
   final DueItem item;
   final Tracker? tracker;
-  final int days;
+  final int today;
 
   @override
   Widget build(BuildContext context) {
     final c = context.scheme;
-    final pct = ((120 - days) / 120 * 100).clamp(4, 100).toDouble();
+    final days = daysBetweenDays(today, item.day);
     return Pressable(
       kind: PressKind.row,
       onTap: () => context.push('/tracker/${item.trackerId}'),
@@ -203,7 +203,7 @@ class _DueRow extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 10),
-            LachesisProgress(percent: pct, color: days < 0 ? c.error : null),
+            LachesisProgress(percent: item.percent(today), color: days < 0 ? c.error : null),
           ],
         ),
       ),

@@ -37,4 +37,15 @@ void main() {
       expect((await loadSummary(env.isar, t, const [], UnitSystem.metric, today)).unit, unit);
     }
   });
+
+  test('a due bar runs from the last visit, as on the tracker page', () async {
+    final t = await env.trackers.create(const TrackerDraft(name: 'Haircut', kind: TrackerKind.momentLog, config: TrackerConfig(predict: true)));
+    for (final ago in [104, 76, 48, 20]) {
+      await env.entries.save(trackerId: t.id, timestamp: DateTime.now().subtract(Duration(days: ago)));
+    }
+    final due = (await loadDue(env.isar, today)).single;
+    expect(daysBetweenDays(today, due.day), 8);
+    expect(due.percent(today), closeTo(20 / 28 * 100, 0.1));
+    expect(due.percent(addDays(due.day, 3)), 100);
+  });
 }

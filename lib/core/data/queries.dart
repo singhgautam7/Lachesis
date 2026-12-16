@@ -289,20 +289,20 @@ Future<List<DueItem>> loadDue(Isar isar, int today, {int horizonDays = 120}) asy
         final days = [for (final e in await isar.entrys.filter().trackerIdEqualTo(t.id).sortByTimestampDesc().limit(120).findAll()) e.day];
         final s = predictNext(days);
         if (s != null) {
-          out.add(DueItem(trackerId: t.id, trackerName: t.name, kind: DueKind.prediction, day: s.nextDay, label: 'Next ${t.name.toLowerCase()}'));
+          out.add(DueItem(trackerId: t.id, trackerName: t.name, kind: DueKind.prediction, from: s.lastDay, day: s.nextDay, label: 'Next ${t.name.toLowerCase()}'));
         }
       case TrackerKind.expiry:
         final fields = await isar.fields.filter().trackerIdEqualTo(t.id).findAll();
         final soon = addDays(today, cfg.soonDays);
         for (final i in await loadExpiryItems(isar, t, fields, today)) {
           if (i.day <= soon) {
-            out.add(DueItem(trackerId: t.id, trackerName: t.name, kind: DueKind.expiry, day: i.day, label: '${i.title} ${i.day < today ? 'expired' : 'expires'}', entryId: i.entryId));
+            out.add(DueItem(trackerId: t.id, trackerName: t.name, kind: DueKind.expiry, from: addDays(i.day, -cfg.soonDays), day: i.day, label: '${i.title} ${i.day < today ? 'expired' : 'expires'}', entryId: i.entryId));
           }
         }
       case TrackerKind.countdown:
         final d = cfg.targetDay;
         if (d != null && d >= today) {
-          out.add(DueItem(trackerId: t.id, trackerName: t.name, kind: DueKind.countdown, day: d, label: t.name));
+          out.add(DueItem(trackerId: t.id, trackerName: t.name, kind: DueKind.countdown, from: dayOf(t.createdAt), day: d, label: t.name));
         }
         if (d != null && d < today && cfg.keepAsMilestone) {
           _addAnniversary(out, t, d, today, limit);
@@ -321,7 +321,8 @@ Future<List<DueItem>> loadDue(Isar isar, int today, {int horizonDays = 120}) asy
 void _addAnniversary(List<DueItem> out, Tracker t, int start, int today, int limit) {
   final n = nextAnniversaries(start, t.config.anniversaries, today, count: 1);
   if (n.isNotEmpty && n.first.day <= limit) {
-    out.add(DueItem(trackerId: t.id, trackerName: t.name, kind: DueKind.anniversary, day: n.first.day, label: n.first.label));
+    final yearBefore = addDays(n.first.day, -365);
+    out.add(DueItem(trackerId: t.id, trackerName: t.name, kind: DueKind.anniversary, from: start > yearBefore ? start : yearBefore, day: n.first.day, label: n.first.label));
   }
 }
 
