@@ -46,7 +46,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
     if (d != null) {
       final field = d.field(widget.fieldNo ?? -1) ?? d.fields.where((f) => f.type == FieldType.photo && f.config.inCompare).firstOrNull;
       final dayOfEntry = {for (final e in d.entries) e.id: e.day};
-      final photos = [for (final p in d.photos) if (p.fieldNo == field?.fieldNo && dayOfEntry.containsKey(p.entryId)) p]..sort((x, y) => dayOfEntry[x.entryId]!.compareTo(dayOfEntry[y.entryId]!));
+      final photos = [for (final p in d.photos.reversed) if (p.fieldNo == field?.fieldNo && dayOfEntry.containsKey(p.entryId)) p];
       if (photos.length < 2) {
         body = const EmptyState(title: 'Two photos needed', message: 'Add a photo to this field on two different days.');
       } else {

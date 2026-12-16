@@ -126,7 +126,11 @@ class WidgetPreview extends ConsumerWidget {
                     ),
                   ),
                   Text(
-                    '${daysBetweenDays(today, d.day)} d',
+                    switch (daysBetweenDays(today, d.day)) {
+                      0 => 'Today',
+                      final n when n < 0 => '${-n} d ago',
+                      final n => '$n d',
+                    },
                     style: num(
                       13,
                       color: accent ? s.onPrimary : s.primary,

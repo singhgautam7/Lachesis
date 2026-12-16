@@ -226,7 +226,9 @@ object WidgetUpdater {
 
         fun due() {
             text(R.id.w_name, "Due soon", pal.textVar)
-            val items = Snapshot.due(snap).take(if (wide) 3 else 2)
+            // Portrait height. Three rows with the title need about 170 dp.
+            val tall = AppWidgetManager.getInstance(ctx).getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0) >= 170
+            val items = Snapshot.due(snap).take(if (wide || tall) 3 else 2)
             val rows = listOf(Triple(R.id.w_r1, R.id.w_t1, Pair(R.id.w_n1, R.id.w_v1)), Triple(R.id.w_r2, R.id.w_t2, Pair(R.id.w_n2, R.id.w_v2)), Triple(R.id.w_r3, R.id.w_t3, Pair(R.id.w_n3, R.id.w_v3)))
             if (items.isEmpty()) text(R.id.w_sub, "Nothing due", pal.text, 14f)
             items.forEachIndexed { i, it ->
