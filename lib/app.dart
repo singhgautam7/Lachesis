@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -35,6 +37,7 @@ class _LachesisAppState extends ConsumerState<LachesisApp> with WidgetsBindingOb
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _armMidnight();
     LachesisHaptics.enabled = ref.read(settingsProvider).vibrate;
     if (!widget.isWidgetConfig) {
       WidgetsBinding.instance.addPostFrameCallback((_) => NativeBridge.setRecentsHidden(ref.read(settingsProvider).hideInRecents));
@@ -44,6 +47,7 @@ class _LachesisAppState extends ConsumerState<LachesisApp> with WidgetsBindingOb
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _midnight?.cancel();
     _router.dispose();
     super.dispose();
   }
@@ -53,6 +57,23 @@ class _LachesisAppState extends ConsumerState<LachesisApp> with WidgetsBindingOb
     if (state != AppLifecycleState.resumed || widget.isWidgetConfig) return;
     _drainInbox();
     ref.invalidate(firedTodayProvider);
+    _checkDay();
+    _armMidnight();
+  }
+
+  Timer? _midnight;
+
+  /// One timer for the whole app. It stands still while the phone sleeps, so coming back re-arms it.
+  void _armMidnight() {
+    _midnight?.cancel();
+    final n = DateTime.now();
+    _midnight = Timer(DateTime(n.year, n.month, n.day + 1).difference(n) + const Duration(seconds: 1), () {
+      _checkDay();
+      _armMidnight();
+    });
+  }
+
+  void _checkDay() {
     final today = dayOf(DateTime.now());
     if (today != _day) {
       _day = today;

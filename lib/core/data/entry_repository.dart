@@ -8,6 +8,7 @@ import '../model/reminder.dart';
 import '../model/tracker.dart';
 import '../utils/day.dart';
 import 'photo_repository.dart';
+import 'queries.dart';
 import 'revisions.dart';
 
 /// One entry per day is on and [existingEntryId] already has this day.
@@ -99,11 +100,16 @@ class EntryRepository {
   /// Every entry, oldest first (charts, formulas, export).
   Future<List<Entry>> all(int trackerId) async {
     if (!gate.canRead(trackerId)) return const [];
-    return isar.entrys.filter().trackerIdEqualTo(trackerId).sortByTimestamp().findAll();
+    // Over 2,000 entries, building the objects goes to a worker isolate.
+    return await count(trackerId) > 2000 ? Heavy.run(isar, _loader(trackerId)) : _loader(trackerId)(isar);
   }
 
+  /// Static, so the closure carries only the id to the worker. The index is already in timestamp order.
+  static Future<List<Entry>> Function(Isar) _loader(int trackerId) =>
+      (i) => i.entrys.where().trackerIdEqualToAnyTimestamp(trackerId).findAll();
+
   Future<int> count(int trackerId) async =>
-      gate.canRead(trackerId) ? isar.entrys.filter().trackerIdEqualTo(trackerId).count() : 0;
+      gate.canRead(trackerId) ? isar.entrys.where().trackerIdEqualToAnyTimestamp(trackerId).count() : 0;
 
   Future<bool> dayTaken(int trackerId, int day, {int? exceptEntryId}) async {
     final list = await isar.entrys.filter().trackerIdEqualTo(trackerId).dayEqualTo(day).findAll();

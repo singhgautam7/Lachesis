@@ -10,6 +10,7 @@ import '../../core/utils/insets.dart';
 import '../../shared/widgets/widgets.dart';
 import '../home/widgets/tracker_card.dart';
 import '../lock/auth.dart';
+import '../lock/lock_host.dart';
 
 /// The Trackers tab: cards by category, filter chips, a long-press menu, reorder.
 class TrackersScreen extends ConsumerStatefulWidget {
@@ -50,7 +51,9 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
       ],
     );
     if (v == null || !mounted) return;
-    if (t.isLocked && (v == 'lock' || v == 'delete') && !await authenticate(v == 'lock' ? 'Unlock ${t.name}' : 'Delete ${t.name}')) {
+    // Locking asks too: on a phone without a screen lock there would be no way back in.
+    if ((v == 'lock' || (v == 'delete' && t.isLocked)) &&
+        !await holdLock(() => authenticate('${v == 'delete' ? 'Delete' : t.isLocked ? 'Unlock' : 'Lock'} ${t.name}'))) {
       if (mounted && authFailureMessage != null) showLachesisSnackBar(context, authFailureMessage!, isError: true, aboveNav: true);
       return;
     }
