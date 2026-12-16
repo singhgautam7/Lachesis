@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -145,6 +146,23 @@ void main() {
       await settle(t); // queries in flight would stall closing the database
     });
   }
+
+  testWidgets('a link that arrives while the app starts wins over the old one', (t) async {
+    final early = EarlyLink();
+    t.binding.addObserver(early);
+    await t.binding.defaultBinaryMessenger.handlePlatformMessage(
+      'flutter/navigation',
+      const JSONMethodCodec().encodeMethodCall(const MethodCall('pushRouteInformation', {'location': '/tracker/3?day=1', 'state': null})),
+      (_) {},
+    );
+    t.binding.removeObserver(early);
+    expect(early.route, '/tracker/3?day=1');
+
+    t.platformDispatcher.defaultRouteNameTestValue = '/tracker/2';
+    addTearDown(t.platformDispatcher.clearDefaultRouteNameTestValue);
+    final router = createRouter(initial: early.route);
+    expect(router.routeInformationProvider.value.uri.toString(), '/tracker/3?day=1');
+  });
 
   testWidgets('units are picked in a sheet', (t) async {
     phone(t, bottom: 48, height: 780);

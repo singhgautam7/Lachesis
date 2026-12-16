@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
+import 'app/router.dart';
 import 'core/database/isar_service.dart';
 import 'core/database/migrations.dart';
 import 'core/motion/motion_level.dart';
@@ -17,7 +18,8 @@ import 'core/services/settings.dart';
 import 'core/services/snapshot_service.dart';
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  final early = EarlyLink();
+  WidgetsFlutterBinding.ensureInitialized().addObserver(early);
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
 
   final route = PlatformDispatcher.instance.defaultRouteName;
@@ -42,13 +44,15 @@ Future<void> main() async {
     } catch (_) {}
   }
 
+  WidgetsBinding.instance.removeObserver(early); // the router listens from here
+  final link = early.route ?? route;
   final initial = isConfig
       ? route
       : !settings.onboarded
           ? '/onboarding'
-          : route == '/' || route.isEmpty
+          : link.isEmpty
               ? '/'
-              : route;
+              : link;
 
   runApp(UncontrolledProviderScope(
     container: container,

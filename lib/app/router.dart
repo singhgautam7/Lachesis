@@ -39,6 +39,18 @@ final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 int _id(GoRouterState s, [String key = 'id']) => int.tryParse(s.pathParameters[key] ?? '') ?? -1;
 int? _q(GoRouterState s, String key) => int.tryParse(s.uri.queryParameters[key] ?? '');
 
+/// The link that opened the app when Android had closed it in the background. The app then starts on the
+/// link it was first opened with, and the new one arrives before there is a router to hear it.
+class EarlyLink with WidgetsBindingObserver {
+  String? route;
+
+  @override
+  Future<bool> didPushRouteInformation(RouteInformation routeInformation) async {
+    route = routeInformation.uri.toString();
+    return true;
+  }
+}
+
 /// Every route of `specs/contracts.md` section 4. Tabs keep their state, everything else is
 /// pushed above the shell. [initial] is the deep link or `/onboarding`.
 GoRouter createRouter({String? initial, GoRouterRedirect? redirect, Listenable? refresh}) {
@@ -56,6 +68,7 @@ GoRouter createRouter({String? initial, GoRouterRedirect? redirect, Listenable? 
   return GoRouter(
     navigatorKey: rootNavigatorKey,
     initialLocation: initial ?? '/',
+    overridePlatformDefaultLocation: true, // it may be an old link, see [EarlyLink]
     redirect: redirect,
     refreshListenable: refresh,
     errorBuilder: (_, _) => const HomeScreen(),
