@@ -211,6 +211,23 @@ void main() {
     _clean(t);
   });
 
+  testWidgets('a one-time reminder that has fired shows as done, not on', (t) async {
+    await open(t);
+    final id = await fill(t);
+    final gone = DateTime.now().subtract(const Duration(days: 1));
+    await t.runAsync(() => env.container.read(reminderRepositoryProvider).save(Reminder()
+      ..trackerId = id
+      ..repeat = ReminderRepeat.once
+      ..date = gone.year * 10000 + gone.month * 100 + gone.day));
+    await _show(t, env, RemindersScreen(trackerId: id));
+    expect(find.textContaining('Done'), findsOneWidget);
+    expect(t.widget<Switch>(find.byType(Switch)).value, isFalse);
+    await t.tap(find.byType(Switch));
+    await _wait(t);
+    expect(find.text('Edit reminder'), findsOneWidget);
+    _clean(t);
+  });
+
   testWidgets('widget config saves the chosen options', (t) async {
     await open(t);
     await fill(t);

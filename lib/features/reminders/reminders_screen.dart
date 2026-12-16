@@ -334,13 +334,16 @@ class _ReminderRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = Theme.of(context).colorScheme;
     final next = r.isEnabled ? nextFire(r, now) : null;
+    // Already fired: shown off, and switching it on asks for a new date.
+    final done = r.isEnabled && r.repeat == ReminderRepeat.once && next == null;
+    final on = r.isEnabled && !done;
     final msg = r.message.isEmpty ? '' : ' · “${r.message}”';
     return LachesisRow(
       title: _timeText(r.minuteOfDay),
-      titleColor: r.isEnabled ? null : s.onSurfaceVariant,
+      titleColor: on ? null : s.onSurfaceVariant,
       subtitle:
-          '${repeatText(r)}$msg${next == null ? '' : '\nNext ${formatDay(dayOf(next), weekday: true, year: false)}, ${formatTime(next)}'}',
-      trailing: Switch(value: r.isEnabled, onChanged: onToggle),
+          '${repeatText(r)}$msg${next == null ? (done ? '\nDone' : '') : '\nNext ${formatDay(dayOf(next), weekday: true, year: false)}, ${formatTime(next)}'}',
+      trailing: Switch(value: on, onChanged: done ? (_) => onTap() : onToggle),
       onTap: onTap,
     );
   }
