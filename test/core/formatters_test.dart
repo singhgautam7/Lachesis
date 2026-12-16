@@ -104,4 +104,10 @@ void main() {
     expect(fv(fld(FieldType.checklist), EntryValue(list: ['1|a|1', '2|b|0', '3|c|1'])), '2 of 3');
     expect(fv(fld(FieldType.photo), EntryValue(list: ['p'])), '1 photo');
   });
+
+  test('a change in a duration reads as time, not seconds', () {
+    final f = Field()..type = FieldType.duration;
+    expect(formatDelta(f, -3000), '−50 m');
+    expect(formatDelta(f, 3900), '+1 h 5 m');
+  });
 }

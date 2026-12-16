@@ -43,6 +43,7 @@ class _SampleScreenState extends ConsumerState<SampleScreen> {
       _progress = 0;
       _doing = '';
     });
+    var ok = false;
     try {
       await ref.read(sampleDataServiceProvider).load(onProgress: (p, name) {
         if (!mounted) return;
@@ -51,12 +52,16 @@ class _SampleScreenState extends ConsumerState<SampleScreen> {
           _doing = name;
         });
       });
+      ok = true;
     } catch (_) {
       if (mounted) showLachesisSnackBar(context, "Couldn't load the sample data. Nothing was changed.", isError: true);
     }
     ref.invalidate(sampleCountsProvider);
     ref.invalidate(photoStatsProvider);
-    if (mounted) setState(() => _progress = null);
+    if (!mounted) return;
+    setState(() => _progress = null);
+    // Straight to the filled-in app, not to the Remove button.
+    if (ok) GoRouter.maybeOf(context)?.go('/');
   }
 
   Future<void> _remove(SampleCounts have) async {
@@ -139,7 +144,7 @@ class _SampleScreenState extends ConsumerState<SampleScreen> {
                 ),
                 const SizedBox(height: LachesisSpace.lg),
                 Text(
-                  'Your own trackers and entries are never touched.',
+                  'Sample trackers are marked with a flask on their cards. Your own trackers and entries are never touched.',
                   style: LachesisType.bodySmall.copyWith(color: c.onSurfaceVariant),
                 ),
               ] else ...[

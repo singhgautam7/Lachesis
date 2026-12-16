@@ -278,10 +278,9 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
           ),
         ],
       ),
-      body: Padding(
-        padding: EdgeInsets.only(top: LachesisScaffold.insetOf(context)),
-        child: Column(
+      body: Column(
           children: [
+            LachesisScaffold.gap(),
             Padding(
               padding: const EdgeInsets.symmetric(
                 horizontal: LachesisSpace.screenMargin,
@@ -333,7 +332,6 @@ class _CalendarScreenState extends ConsumerState<CalendarScreen> {
               ),
             ),
           ],
-        ),
       ),
     );
   }

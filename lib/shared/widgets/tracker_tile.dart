@@ -16,17 +16,14 @@ class TrackerTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (Color bg, Color fg) = context.colors.tile(color);
-    return Semantics(
-      label: iconLabel(icon),
-      image: true,
-      child: ExcludeSemantics(
-        child: Container(
-          width: size,
-          height: size,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(size >= 56 ? 16 : LachesisShape.medium)),
-          child: Icon(iconFor(icon), size: (size * 0.55).roundToDouble(), color: fg),
-        ),
+    // Decoration: the tracker's name is always next to it.
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(size >= 56 ? 16 : LachesisShape.medium)),
+        child: Icon(iconFor(icon), size: (size * 0.55).roundToDouble(), color: fg),
       ),
     );
   }

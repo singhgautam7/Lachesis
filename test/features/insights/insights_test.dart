@@ -238,6 +238,7 @@ void main() {
       await open(t);
       await fill(t);
       await _show(t, env, const CalendarScreen(), scale: scale);
+      expect(t.getTopLeft(find.text('Timeline')).dy, greaterThan(t.getBottomLeft(find.text('Calendar')).dy), reason: 'the switch sits below the header, not under it');
       await t.tap(find.text('Timeline'));
       await _wait(t);
       expect(find.textContaining('TODAY'), findsOneWidget);

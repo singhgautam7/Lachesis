@@ -145,11 +145,13 @@ class BiggestChange {
     required this.to,
     required this.pct,
     this.unit,
+    this.isDuration = false,
   });
   final int trackerId;
   final String trackerName, label;
   final double from, to, pct;
   final String? unit;
+  final bool isDuration;
 }
 
 class StreakInfo {

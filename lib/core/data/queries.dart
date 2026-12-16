@@ -152,7 +152,7 @@ Future<TrackerSummary> loadSummary(Isar isar, Tracker t, List<Field> fields, Uni
       if (withValue.length > 1 && numeric && pf.type != FieldType.rating) {
         final cur = withValue[0], prev = withValue[1];
         final d = toShown(pf, cur.value(pf.fieldNo)!.num!, sys) - toShown(pf, prev.value(pf.fieldNo)!.num!, sys);
-        change = '${formatNumber(d, decimals: pf.config.decimals, signed: true)} since ${formatDay(prev.day, year: false)}';
+        change = '${formatDelta(pf, d)} since ${formatDay(prev.day, year: false)}';
         final (pv, pu) = valueParts(pf, prev.value(pf.fieldNo)!, sys);
         lastText = 'last $pv${pu == null ? '' : ' $pu'} on ${formatDay(prev.day, year: false)}';
       }
@@ -369,7 +369,7 @@ Future<Insights> computeInsights(Isar isar, int rangeDays, int today, int system
         if (vs.length >= 2) {
           final p = pctChange(vs.first, vs.last);
           if (p != null) {
-            changes.add(BiggestChange(trackerId: t.id, trackerName: t.name, label: pf.label, from: vs.first, to: vs.last, pct: p, unit: shownUnit(pf, sys)));
+            changes.add(BiggestChange(trackerId: t.id, trackerName: t.name, label: pf.label, from: vs.first, to: vs.last, pct: p, unit: shownUnit(pf, sys), isDuration: pf.type == FieldType.duration));
           }
         }
       }

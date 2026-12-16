@@ -151,20 +151,7 @@ class _Grid extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(LachesisSpace.screenMargin, 0, LachesisSpace.screenMargin, LachesisSpace.sectionGap - 4),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               SectionHeader(label: e.key, count: e.value.length),
-              LayoutBuilder(
-                builder: (_, box) => Wrap(
-                  spacing: LachesisSpace.cardGap,
-                  runSpacing: LachesisSpace.cardGap,
-                  children: [
-                    for (final t in e.value)
-                      SizedBox(
-                        key: ValueKey(t.id),
-                        width: (box.maxWidth - LachesisSpace.cardGap) / 2,
-                        child: Builder(builder: (c) => TrackerCard(tracker: t, onLongPress: () => onMenu(c, t))),
-                      ),
-                  ],
-                ),
-              ),
+              TrackerCardGrid(trackers: e.value, onLongPress: onMenu),
             ]),
           ),
       ],

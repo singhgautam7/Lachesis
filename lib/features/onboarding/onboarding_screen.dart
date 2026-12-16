@@ -249,6 +249,7 @@ class _CountArt extends StatelessWidget {
     Widget card(String label, Widget big, Widget? foot) => Expanded(
           child: LachesisCard(
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(label.toUpperCase(), style: LachesisType.label.copyWith(color: c.onSurfaceVariant)),

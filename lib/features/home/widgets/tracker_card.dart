@@ -63,11 +63,21 @@ class TrackerCard extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: LachesisSpace.md),
-          Text(
-            tracker.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: LachesisType.titleSmall.copyWith(color: scheme.onSurfaceVariant),
+          Row(
+            children: [
+              Flexible(
+                child: Text(
+                  tracker.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: LachesisType.titleSmall.copyWith(color: scheme.onSurfaceVariant),
+                ),
+              ),
+              if (tracker.isSample) ...[
+                const SizedBox(width: LachesisSpace.xs),
+                Icon(Icons.science_outlined, size: 14, color: scheme.outline, semanticLabel: 'Sample'),
+              ],
+            ],
           ),
           if (locked) ...[
             const SizedBox(height: 11),
@@ -152,4 +162,32 @@ class TrackerCard extends ConsumerWidget {
       onAction: () => repo.undoLastTapToday(tracker.id),
     );
   }
+}
+
+/// Two cards a row, each row as tall as its taller card.
+class TrackerCardGrid extends StatelessWidget {
+  const TrackerCardGrid({required this.trackers, this.onLongPress, super.key});
+
+  final List<Tracker> trackers;
+  final void Function(BuildContext card, Tracker tracker)? onLongPress;
+
+  Widget _card(Tracker t) => Expanded(
+        key: ValueKey(t.id),
+        child: Builder(builder: (c) => TrackerCard(tracker: t, onLongPress: onLongPress == null ? null : () => onLongPress!(c, t))),
+      );
+
+  @override
+  Widget build(BuildContext context) => Column(
+        spacing: LachesisSpace.cardGap,
+        children: [
+          for (var i = 0; i < trackers.length; i += 2)
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: LachesisSpace.cardGap,
+                children: [_card(trackers[i]), i + 1 < trackers.length ? _card(trackers[i + 1]) : const Expanded(child: SizedBox.shrink())],
+              ),
+            ),
+        ],
+      );
 }

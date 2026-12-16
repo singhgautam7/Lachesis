@@ -153,9 +153,13 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                                   ? c.trackerName
                                   : '${c.trackerName} · ${c.label}',
                               subtitle:
-                                  '${formatNumber(c.from)} → ${formatNumber(c.to)}${c.unit == null ? '' : ' ${c.unit}'}',
+                                  c.isDuration
+                                      ? '${formatDuration(c.from)} → ${formatDuration(c.to)}'
+                                      : '${formatNumber(c.from)} → ${formatNumber(c.to)}${c.unit == null ? '' : ' ${c.unit}'}',
                               trailing: Text(
-                                formatNumber(c.to - c.from, signed: true),
+                                c.isDuration
+                                    ? '${c.to > c.from ? '+' : ''}${formatDuration(c.to - c.from)}'
+                                    : formatNumber(c.to - c.from, signed: true),
                                 style: LachesisType.title.copyWith(
                                   color: s.primary,
                                   fontWeight: FontWeight.w700,

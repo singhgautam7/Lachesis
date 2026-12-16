@@ -224,19 +224,7 @@ class _PinnedSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SectionHeader(label: pinned.isNotEmpty ? 'Pinned' : 'Trackers', actionLabel: 'See all', onAction: () => context.go('/trackers')),
-        for (var i = 0; i < shown.length; i += 2) ...[
-          if (i > 0) const SizedBox(height: LachesisSpace.cardGap),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: TrackerCard(key: ValueKey(shown[i].id), tracker: shown[i])),
-                const SizedBox(width: LachesisSpace.cardGap),
-                Expanded(child: i + 1 < shown.length ? TrackerCard(key: ValueKey(shown[i + 1].id), tracker: shown[i + 1]) : const SizedBox.shrink()),
-              ],
-            ),
-          ),
-        ],
+        TrackerCardGrid(trackers: shown),
       ],
     );
   }

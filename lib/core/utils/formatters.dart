@@ -33,6 +33,11 @@ String formatNumber(double v, {int? decimals, bool signed = false}) {
 }
 
 /// "7 h 10 m", "10 m", "45 s". Minutes are rounded once past a minute.
+/// A difference between two shown values of [f]: "+0.4", "−50 m". The unit of a number is left to the caller.
+String formatDelta(Field f, double d) => f.type == FieldType.duration
+    ? (d > 0 ? '+${formatDuration(d)}' : formatDuration(d))
+    : formatNumber(d, decimals: f.config.decimals, signed: true);
+
 String formatDuration(num seconds) {
   if (!seconds.isFinite) return _empty;
   final neg = seconds < 0;
