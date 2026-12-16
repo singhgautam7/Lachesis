@@ -134,6 +134,13 @@ void main() {
       await t.tap(find.bySemanticsLabel(back).hitTestable().first);
       await settle(t);
       expect(find.text('Log entry').hitTestable(), findsOneWidget);
+      // The faint drawing on each button stays clear of its icon.
+      for (final icon in [Icons.edit_note_rounded, Icons.add_rounded]) {
+        final tile = find.ancestor(of: find.text(icon == Icons.add_rounded ? 'New tracker' : 'Log entry'), matching: find.byType(Stack)).first;
+        final glyphs = find.descendant(of: tile, matching: find.byIcon(icon));
+        // Inside the tinted box around the icon: 10 dp of it on each side.
+        expect(t.getCenter(glyphs.first).dx - t.getSize(glyphs.first).width / 2, greaterThan(t.getRect(glyphs.last).right + 1));
+      }
       await t.pumpWidget(const SizedBox());
       await settle(t); // queries in flight would stall closing the database
     });

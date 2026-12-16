@@ -124,11 +124,13 @@ void main() {
             await settle(t, 1200);
             clean(t);
           }
+          expect(find.textContaining('since'), findsWidgets);
           await t.ensureVisible(find.text('Values'));
           await t.pump();
           await t.tap(find.text('Values'));
           await settle(t, 100);
           expect(find.text('••••'), findsWidgets);
+          expect(find.textContaining('since'), findsNothing);
           clean(t);
         });
       }

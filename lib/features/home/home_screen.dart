@@ -179,11 +179,11 @@ class _ActionTile extends StatelessWidget {
           onTap: onTap,
           child: Stack(
             children: [
-              // The same glyph, huge and faint, running off the corner.
+              // The same glyph, huge and faint, running off the corner. It stays clear of the real icon at 360 dp.
               Positioned(
-                right: -28,
-                top: -28,
-                child: Transform.rotate(angle: -0.2, child: Icon(icon, size: 136, color: ink.withValues(alpha: 0.1))),
+                right: -24,
+                top: -24,
+                child: Transform.rotate(angle: -0.2, child: Icon(icon, size: 112, color: ink.withValues(alpha: 0.1))),
               ),
               Container(
                 constraints: const BoxConstraints(minHeight: 136),

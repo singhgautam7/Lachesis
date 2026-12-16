@@ -89,7 +89,7 @@ class _ShareCardScreenState extends ConsumerState<ShareCardScreen> {
           p: p,
           big: _values ? (s!.bigValue ?? '–') : '••••',
           sub: sub.isEmpty ? t!.kind.label : sub,
-          foot: _dates ? (s!.subText ?? s.change ?? '') : '',
+          foot: _dates && _values ? (s!.subText ?? s.change ?? '') : '', // it holds values too: "-0.2 since 9 Dec"
           app: _app,
           days: art == _Art.days ? [for (var i = 1 - _weeks * 7; i <= 0; i++) logged.contains(addDays(today, i))] : const [],
           spark: art == _Art.trend ? s!.spark : const [],
