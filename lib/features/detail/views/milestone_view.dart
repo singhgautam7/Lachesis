@@ -14,7 +14,6 @@ import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/widgets.dart';
 import '../../../core/utils/entry_note.dart';
 import '../detail_common.dart';
-import '../entry_filter.dart';
 
 /// The count since the start, the next anniversaries, the thread of moments (design 16).
 class MilestoneView extends ConsumerStatefulWidget {
@@ -28,11 +27,6 @@ class MilestoneView extends ConsumerStatefulWidget {
 class _MilestoneViewState extends ConsumerState<MilestoneView> {
   AnniversaryItem? _big; // the big day, shown once
   bool _checked = false;
-
-  Future<void> _filter(int id) async {
-    final f = await context.push<EntryFilter>('/tracker/$id/entries/filter');
-    if (f != null && !f.isEmpty && mounted) context.push('/tracker/$id/entries', extra: f);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -113,7 +107,6 @@ class _MilestoneViewState extends ConsumerState<MilestoneView> {
             label: 'Our thread',
             actionLabel: d.entries.isEmpty ? null : 'See all',
             onAction: () => context.push('/tracker/$id/entries'),
-            trailing: d.entries.length < 2 ? null : AppIconButton(icon: Icons.tune_rounded, semanticLabel: 'Filter', size: 32, glyphSize: 18, kind: AppIconButtonKind.plain, onPressed: () => _filter(id)),
           ),
           const SizedBox(height: LachesisSpace.sectionHeaderGap),
           if (items.isEmpty)

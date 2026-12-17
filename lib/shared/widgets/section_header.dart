@@ -43,7 +43,6 @@ class SectionHeader extends StatelessWidget {
             ),
           ),
         ),
-        ?trailing,
         if (actionLabel != null)
           Pressable(
             kind: PressKind.chip,
@@ -63,7 +62,9 @@ class SectionHeader extends StatelessWidget {
                 ),
               ),
             ),
-          ),
+          )
+        else
+          ?trailing,
       ],
     );
     return Padding(
@@ -71,7 +72,7 @@ class SectionHeader extends StatelessWidget {
         padded ? LachesisSpace.screenMargin : 0,
         0,
         padded ? LachesisSpace.screenMargin : 0,
-        actionLabel != null || trailing != null ? 0 : LachesisSpace.sm,
+        actionLabel != null ? 0 : LachesisSpace.sm,
       ),
       // 48 dp tall only when it carries a button; the rest is 24.
       child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 24), child: row),

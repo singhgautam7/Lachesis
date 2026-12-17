@@ -21,7 +21,7 @@ const kindGuides = <TrackerKind, HowToUse>{
     (Icons.flag_rounded, 'Set the start date', 'The big number counts every day since then. Change the date in Edit tracker.'),
     (Icons.celebration_rounded, 'Watch for anniversaries', 'Years and round day counts appear under Coming up. Choose which ones in Edit tracker.'),
     (Icons.auto_stories_rounded, 'Add moments', 'Each moment gets its own date, note and photos, and joins the thread.'),
-    (Icons.tune_rounded, 'Filter the thread', 'Tap the filter beside Our thread to find moments by words, dates, photos or notes.'),
+    (Icons.tune_rounded, 'Filter the thread', 'Open See all under Our thread, then the filter, to find moments by words, dates, photos or notes.'),
     (Icons.ios_share_rounded, 'Share a card', 'Make a picture of the count in one of four styles.'),
   ]),
   TrackerKind.counter: HowToUse('How a counter works', 'One tap each time. It starts from zero every midnight.', [
