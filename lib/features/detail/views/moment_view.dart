@@ -77,7 +77,7 @@ class MomentView extends ConsumerWidget {
               ('Shortest', countText(ps.shortest, 'day')),
               ('This year', '${distinct.where((x) => x ~/ 10000 == today ~/ 10000).length}'),
             ]),
-          if (ps != null && ps.gaps.length > 1) sec('Gaps between ${name.toLowerCase()}', MiniBars(values: ps.gaps, first: '${ps.gaps.first} d', last: '${ps.gaps.last} d')),
+          if (ps != null && ps.gaps.length > 1) sec('Gaps between ${name.toLowerCase()}', MiniBars(values: ps.gaps, labelOf: (i) { final o = distinct.length - 1 - ps.gaps.length + i; return '${formatDay(distinct[o], year: false)} to ${formatDay(distinct[o + 1], year: false)}'; }, valueOf: (i) => countText(ps.gaps[i], 'day'), first: '${ps.gaps.first} d', last: '${ps.gaps.last} d')),
           sec(
             'History',
             LachesisGroup(children: [

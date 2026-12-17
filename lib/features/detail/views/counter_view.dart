@@ -72,6 +72,8 @@ class CounterView extends ConsumerWidget {
     final over = target != null && isLimit && count >= target;
     final pct = target == null || target == 0 ? 0.0 : (count / target * 100).clamp(0, 100).toDouble();
     final step = cfg.step;
+    final unitText = cfg.unit == null || cfg.unit!.isEmpty ? '' : ' ${cfg.unit}';
+    String hourText(int h) => '${h % 24 % 12 == 0 ? 12 : h % 24 % 12} ${h % 24 < 12 ? 'am' : 'pm'}';
     final streak = st.streak;
     final avg = st.average;
 
@@ -124,8 +126,8 @@ class CounterView extends ConsumerWidget {
           ]),
         ]),
         if (streak != null) StatsRow([('Streak', countText(streak.current, 'day')), ('Best', countText(streak.best, 'day')), ('Average', avg.toStringAsFixed(1))]),
-        sec('Last 30 days', MiniBars(values: st.trend, limit: target, isGoal: !isLimit, current: 29, first: '30 days ago', last: 'Today'), action: 'Avg ${avg.toStringAsFixed(1)}'),
-        if (st.totals.isNotEmpty) sec('By hour', MiniBars(values: st.hours, first: '12 am', last: '11 pm')),
+        sec('Last 30 days', MiniBars(values: st.trend, labelOf: (i) => formatDay(addDays(today, i - 29), weekday: true, year: false), valueOf: (i) => '${st.trend[i]}$unitText${target == null ? '' : ' of $target'}', limit: target, isGoal: !isLimit, current: 29, first: '30 days ago', last: 'Today'), action: 'Avg ${avg.toStringAsFixed(1)}'),
+        if (st.totals.isNotEmpty) sec('By hour', MiniBars(values: st.hours, labelOf: (h) => '${hourText(h)} to ${hourText(h + 1)}', valueOf: (h) => '${st.hours[h]}$unitText in total', first: '12 am', last: '11 pm')),
       ],
     );
   }

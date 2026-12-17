@@ -220,6 +220,30 @@ class _LineChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ts = MediaQuery.textScalerOf(context);
+    final left = ts.scale(28) + 12, bottom = ts.scale(16) + 6;
+    final maxX = data.spots.last.x == 0 ? 1.0 : data.spots.last.x, span = data.maxY - data.minY;
+    // The plot box fl_chart draws into: the axis titles on the left and bottom, 8 dp for the last dot on the right.
+    Offset at(int i, Size s) => Offset(left + data.spots[i].x / maxX * (s.width - 8 - left), span <= 0 ? 0 : (data.maxY - data.vals[i]) / span * (s.height - bottom));
+    return ChartTouch(
+      count: data.spots.length,
+      titleOf: (i) => formatDay(data.days[i], weekday: true, year: false),
+      valueOf: (i) => _fmt(data, data.vals[i]),
+      rectOf: (i, s) => Rect.fromLTWH(at(i, s).dx - 12, at(i, s).dy, 24, 24),
+      hitTest: (p, s) {
+        int? best;
+        var bd = double.infinity;
+        for (var i = 0; i < data.spots.length; i++) {
+          final d = (at(i, s).dx - p.dx).abs();
+          if (d < bd) (bd = d, best = i);
+        }
+        return bd <= 28 ? best : null;
+      },
+      builder: _chart,
+    );
+  }
+
+  Widget _chart(BuildContext context, int? sel) {
     final c = context.scheme;
     final colors = context.colors;
     final label = LachesisType.small.copyWith(color: c.onSurfaceVariant, fontFeatures: tabular);
@@ -281,18 +305,8 @@ class _LineChart extends StatelessWidget {
                         ),
                       ),
                     ),
-                    lineTouchData: LineTouchData(
-                      touchTooltipData: LineTouchTooltipData(
-                        getTooltipColor: (_) => c.surfaceContainerHighest,
-                        getTooltipItems: (spots) => [
-                          for (final s in spots)
-                            LineTooltipItem(
-                              '${_fmt(data, data.vals[s.spotIndex])}\n${formatDay(data.days[s.spotIndex], year: false)}',
-                              LachesisType.small.copyWith(color: c.onSurface, fontWeight: FontWeight.w600, fontFeatures: tabular),
-                            ),
-                        ],
-                      ),
-                    ),
+                    lineTouchData: const LineTouchData(enabled: false),
+                    extraLinesData: ExtraLinesData(verticalLines: [if (sel != null) VerticalLine(x: data.spots[sel].x, color: c.outline, strokeWidth: 1)]),
                     lineBarsData: [
                       LineChartBarData(
                         spots: data.spots,
@@ -303,8 +317,8 @@ class _LineChart extends StatelessWidget {
                         isStrokeCapRound: true,
                         belowBarData: BarAreaData(show: true, color: colors.chartArea),
                         dotData: FlDotData(
-                          checkToShowDot: (s, b) => s == b.spots.last,
-                          getDotPainter: (s, pct, b, i) => FlDotCirclePainter(radius: 5, color: c.tertiary, strokeWidth: 2, strokeColor: c.surfaceContainer),
+                          checkToShowDot: (s, b) => s == b.spots.last || (sel != null && s == b.spots[sel]),
+                          getDotPainter: (s, pct, b, i) => FlDotCirclePainter(radius: 5, color: s == b.spots.last ? c.tertiary : c.primary, strokeWidth: 2, strokeColor: c.surfaceContainer),
                         ),
                       ),
                     ],

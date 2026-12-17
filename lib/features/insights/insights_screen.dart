@@ -150,6 +150,8 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                                 icon: map[c.trackerId]!.icon,
                                 color: map[c.trackerId]!.color,
                               ),
+                              chevron: true,
+                              onTap: () => context.push('/tracker/${c.trackerId}'),
                               title: c.label == c.trackerName
                                   ? c.trackerName
                                   : '${c.trackerName} · ${c.label}',
@@ -181,7 +183,7 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
                         children: [
                           for (var i = 0; i < streaks.length; i++) ...[
                             if (i > 0) const SizedBox(width: LachesisSpace.sm),
-                            Expanded(child: _StreakCard(info: streaks[i])),
+                            Expanded(child: _StreakCard(info: streaks[i], onTap: () => context.push('/tracker/${streaks[i].trackerId}'))),
                           ],
                         ],
                       ),
@@ -225,21 +227,18 @@ class _InsightsScreenState extends ConsumerState<InsightsScreen> {
 }
 
 class _StreakCard extends StatelessWidget {
-  const _StreakCard({required this.info});
+  const _StreakCard({required this.info, required this.onTap});
 
   final StreakInfo info;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final s = Theme.of(context).colorScheme;
     final unit = info.unit == 'weeks' ? 'wk' : 'd';
-    return Container(
+    return LachesisCard(
       padding: const EdgeInsets.all(LachesisSpace.md),
-      decoration: BoxDecoration(
-        color: s.surfaceContainer,
-        borderRadius: BorderRadius.circular(LachesisShape.large),
-        border: Border.all(color: s.outlineVariant),
-      ),
+      onTap: onTap,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -314,18 +313,29 @@ class _Heatmap extends StatelessWidget {
             final h = cell * 7 + gap * 6;
             return Semantics(
               label: 'Logging consistency, ${days.length} days',
-              child: ChartDrawIn(
-                kind: ChartKind.line,
-                builder: (_, p) => CustomPaint(
-                  size: Size(c.maxWidth, h),
-                  painter: _HeatPainter(
-                    levels: levels,
-                    lead: lead,
-                    cols: cols,
-                    cell: cell,
-                    gap: gap,
-                    fills: fills,
-                    t: p.t,
+              child: ChartTouch(
+                count: days.length,
+                titleOf: (i) => formatDay(days[i].day, weekday: true, year: false),
+                valueOf: (i) => days[i].eligible == 0 ? 'No trackers yet' : (days[i].logged == 0 ? 'No entries' : '${days[i].logged} of ${days[i].eligible} ${days[i].eligible == 1 ? 'tracker' : 'trackers'}'),
+                rectOf: (i, _) => Rect.fromLTWH((lead + i) ~/ 7 * (cell + gap), (lead + i) % 7 * (cell + gap), cell, cell),
+                hitTest: (o, _) {
+                  final i = (o.dx / (cell + gap)).floor() * 7 + (o.dy / (cell + gap)).floor() - lead;
+                  return o.dx < 0 || o.dy < 0 || i < 0 || i >= days.length ? null : i;
+                },
+                builder: (_, sel) => ChartDrawIn(
+                  kind: ChartKind.line,
+                  builder: (_, p) => CustomPaint(
+                    size: Size(c.maxWidth, h),
+                    painter: _HeatPainter(
+                      levels: levels,
+                      lead: lead,
+                      cols: cols,
+                      cell: cell,
+                      gap: gap,
+                      fills: fills,
+                      t: p.t,
+                      sel: sel,
+                    ),
                   ),
                 ),
               ),
@@ -354,8 +364,10 @@ class _HeatPainter extends CustomPainter {
     required this.gap,
     required this.fills,
     required this.t,
+    this.sel,
   });
 
+  final int? sel;
   final List<int> levels;
   final int lead, cols;
   final double cell, gap, t;
@@ -369,7 +381,7 @@ class _HeatPainter extends CustomPainter {
       final col = (lead + i) ~/ 7, row = (lead + i) % 7;
       final a = (t * cols - col).clamp(0.0, 1.0);
       if (a == 0) continue;
-      p.color = fills[levels[i]].withValues(alpha: fills[levels[i]].a * a);
+      p.color = fills[levels[i]].withValues(alpha: fills[levels[i]].a * a * (sel == null || sel == i ? 1 : .38));
       canvas.drawRRect(
         RRect.fromRectAndRadius(
           Rect.fromLTWH(col * (cell + gap), row * (cell + gap), cell, cell),
@@ -383,6 +395,7 @@ class _HeatPainter extends CustomPainter {
   @override
   bool shouldRepaint(_HeatPainter o) =>
       o.t != t ||
+      o.sel != sel ||
       o.levels != levels ||
       o.cell != cell ||
       o.fills.first != fills.first;

@@ -191,13 +191,16 @@ class StatusPill extends StatelessWidget {
 /// Bars that rise in once. [current] is the current mark (brass). [limit] draws a line, and values
 /// over it turn error unless it is a goal.
 class MiniBars extends StatelessWidget {
-  const MiniBars({required this.values, this.limit, this.isGoal = false, this.current, this.first, this.last, this.height = 96, super.key});
+  const MiniBars({required this.values, required this.labelOf, required this.valueOf, this.limit, this.isGoal = false, this.current, this.first, this.last, this.height = 96, super.key});
   final List<num> values;
   final num? limit;
   final bool isGoal;
   final int? current;
   final String? first, last;
   final double height;
+
+  /// The x and y text of bar [i] for the tooltip.
+  final String Function(int i) labelOf, valueOf;
 
   @override
   Widget build(BuildContext context) {
@@ -209,33 +212,42 @@ class MiniBars extends StatelessWidget {
     final n = values.length;
     return LachesisCard(
       child: Column(children: [
-        RepaintBoundary(
-          child: ChartDrawIn(
-            kind: ChartKind.bars,
-            count: n,
-            builder: (context, p) => SizedBox(
-              height: height,
-              child: Stack(children: [
-                Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  for (var i = 0; i < n; i++)
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 1.5),
-                        child: FractionallySizedBox(
-                          heightFactor: (values[i] / mx * p.item(i)).clamp(0.02, 1.0),
-                          alignment: Alignment.bottomCenter,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: i == current ? c.tertiary : (limit != null && !isGoal && values[i] > limit! ? c.error : c.primary),
-                              borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
+        ChartTouch(
+          count: n,
+          titleOf: labelOf,
+          valueOf: valueOf,
+          rectOf: (i, size) {
+            final w = size.width / n;
+            return Rect.fromLTWH(i * w, size.height * (1 - (values[i] / mx).clamp(0.02, 1.0)), w, size.height);
+          },
+          builder: (context, sel) => RepaintBoundary(
+            child: ChartDrawIn(
+              kind: ChartKind.bars,
+              count: n,
+              builder: (context, p) => SizedBox(
+                height: height,
+                child: Stack(children: [
+                  Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    for (var i = 0; i < n; i++)
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 1.5),
+                          child: FractionallySizedBox(
+                            heightFactor: (values[i] / mx * p.item(i)).clamp(0.02, 1.0),
+                            alignment: Alignment.bottomCenter,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: (i == current ? c.tertiary : (limit != null && !isGoal && values[i] > limit! ? c.error : c.primary)).withValues(alpha: sel == null || sel == i ? 1 : .38),
+                                borderRadius: const BorderRadius.vertical(top: Radius.circular(3)),
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
+                  ]),
+                  if (limit != null) Align(alignment: Alignment(0, 1 - 2 * limit! / mx), child: Container(height: 1, color: c.outline)),
                 ]),
-                if (limit != null) Align(alignment: Alignment(0, 1 - 2 * limit! / mx), child: Container(height: 1, color: c.outline)),
-              ]),
+              ),
             ),
           ),
         ),

@@ -7,13 +7,14 @@ import '../../shared/widgets/how_to_use.dart';
 const kindGuides = <TrackerKind, HowToUse>{
   TrackerKind.log: HowToUse('How a log works', 'Measure something over time and watch it change.', [
     (Icons.add_rounded, 'Log an entry', 'Fill in what you have. Only required fields must have a value, and any past date works.'),
-    (Icons.show_chart_rounded, 'Read the chart', 'Pick a field and a range. Average, lowest and highest follow your choice. Touch the line to see a day.'),
+    (Icons.show_chart_rounded, 'Read the chart', 'Pick a field and a range. Average, lowest and highest follow your choice. Touch the line to see a day. Hold and slide to scan across days.'),
     (Icons.compare_rounded, 'Compare photos', 'With two or more photos, open Photo compare and drag the handle between them.'),
     (Icons.functions_rounded, 'Let it calculate', 'Add a calculated field in Edit tracker, like BMI from weight and height.'),
   ]),
   TrackerKind.momentLog: HowToUse('How a moment log works', 'For things you do now and then. It counts the days since the last time.', [
     (Icons.add_rounded, 'Log each time', 'One entry per time. The count starts again from that day.'),
     (Icons.timeline_rounded, 'See your rhythm', 'After a few entries it shows your usual gap and the shortest one.'),
+    (Icons.bar_chart_rounded, 'Read the gaps', 'Touch a bar to see the two dates it runs between. Hold and slide to scan across them.'),
     (Icons.event_rounded, 'Know what is next', 'The next date is a guess from your usual gap. You can turn it off in Edit tracker.'),
     (Icons.notifications_none_rounded, 'Add a reminder', 'A guess never notifies you. Add a reminder from the menu if you want one.'),
   ]),
@@ -28,6 +29,7 @@ const kindGuides = <TrackerKind, HowToUse>{
     (Icons.exposure_plus_1_rounded, 'Tap to count', 'The big button adds one step. The minus takes the last tap off.'),
     (Icons.speed_rounded, 'Set a limit or a goal', 'A limit warns you when you reach it. A goal fills up. Both are in Edit tracker.'),
     (Icons.edit_note_rounded, 'Log with a note', 'Use the note button to add a note, or to log for an earlier day.'),
+    (Icons.bar_chart_rounded, 'Read the bars', 'Touch a bar to see its day or hour. Hold and slide to scan across them.'),
     (Icons.widgets_rounded, 'Count from your home screen', 'Add a counter widget and tap +1 without opening the app.'),
   ]),
   TrackerKind.abstinence: HowToUse('How a streak works', 'Count the days without something.', [
@@ -77,8 +79,8 @@ const calendarGuide = HowToUse('How the calendar works', 'Every entry from every
 ]);
 
 const insightsGuide = HowToUse('How insights work', 'What your entries say when you put them together.', [
-  (Icons.grid_on_rounded, 'Consistency', 'A darker square is a day with more entries.'),
-  (Icons.trending_up_rounded, 'Biggest changes', 'The values that moved most in the range you picked.'),
+  (Icons.grid_on_rounded, 'Consistency', 'A darker square is a day with more entries. Touch one to see its date.'),
+  (Icons.trending_up_rounded, 'Biggest changes', 'The values that moved most in the range you picked. Touch one to open its tracker.'),
   (Icons.local_fire_department_rounded, 'Streaks', 'Your current streaks, with the best ones marked.'),
   (Icons.lock_outline_rounded, 'Locked trackers', 'They are left out of everything on this page.'),
 ]);

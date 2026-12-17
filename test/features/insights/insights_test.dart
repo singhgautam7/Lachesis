@@ -163,6 +163,19 @@ void main() {
     _clean(t);
   });
 
+  testWidgets('a heatmap day shows its date and a streak or change opens its tracker', (t) async {
+    await open(t);
+    await fill(t);
+    await _show(t, env, const InsightsScreen());
+    final r = t.getRect(find.byType(ChartTouch));
+    await t.tapAt(Offset(r.left + 41, r.top + 3));
+    await _wait(t, 100);
+    expect(find.byWidgetPredicate((w) => w is ChartTooltipCard), findsOneWidget);
+    final streak = find.ancestor(of: find.textContaining('best '), matching: find.byType(LachesisCard)).first;
+    expect(t.widget<LachesisCard>(streak).onTap, isNotNull);
+    _clean(t);
+  });
+
   testWidgets('picking a day shows its entries', (t) async {
     await open(t);
     final id = await fill(t);

@@ -5,6 +5,7 @@ export 'app_button.dart';
 export 'app_icon_button.dart';
 export 'app_tooltip.dart';
 export 'big_number.dart';
+export 'chart_tooltip.dart';
 export 'date_picker_sheet.dart';
 export 'entry_marks.dart';
 export 'how_to_use.dart';

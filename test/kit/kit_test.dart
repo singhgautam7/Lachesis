@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lachesis/app/nav_bar.dart';
+import 'package:lachesis/features/detail/detail_common.dart';
 import 'package:lachesis/features/help/guides.dart';
 import 'package:lachesis/core/motion/motion.dart';
 import 'package:lachesis/core/theme/app_theme.dart';
@@ -427,6 +428,47 @@ void main() {
       expect(t.takeException(), isNull);
     });
   }
+
+  for (final scale in <double>[1, 2]) {
+    testWidgets('bar tooltip: tap selects, tap outside clears, x$scale', (WidgetTester t) async {
+      phone(t);
+      await t.pumpWidget(host(
+        Scaffold(body: Column(children: <Widget>[MiniBars(values: const <num>[1, 4, 2, 5], labelOf: (i) => 'Day $i', valueOf: (i) => '${<int>[1, 4, 2, 5][i]} cups', first: 'a', last: 'b'), const Spacer(), const Text('outside')])),
+        textScale: scale,
+      ));
+      await t.pump(const Duration(seconds: 2));
+      final Rect r = t.getRect(find.byType(ChartTouch));
+      await t.tapAt(Offset(r.left + r.width * .625, r.center.dy));
+      await t.pump(const Duration(milliseconds: 400));
+      expect(find.text('Day 2'), findsOneWidget);
+      expect(find.text('2 cups'), findsOneWidget);
+      await t.tap(find.text('outside'));
+      await t.pump(const Duration(milliseconds: 400));
+      expect(find.text('Day 2'), findsNothing);
+      expect(t.takeException(), isNull);
+    });
+  }
+
+  testWidgets('bar tooltip follows the finger along the bars without lifting it', (WidgetTester t) async {
+    phone(t);
+    await t.pumpWidget(host(Scaffold(body: ListView(children: <Widget>[MiniBars(values: const <num>[1, 4, 2, 5], labelOf: (i) => 'Day $i', valueOf: (i) => '$i cups')]))));
+    await t.pump(const Duration(seconds: 2));
+    final Rect r = t.getRect(find.byType(ChartTouch));
+    final g = await t.startGesture(Offset(r.left + r.width * .125, r.center.dy));
+    await t.pump(const Duration(milliseconds: 200));
+    expect(find.text('Day 0'), findsOneWidget); // shows on touch, before the finger lifts
+    for (final x in <double>[.3, .5, .625]) {
+      await g.moveTo(Offset(r.left + r.width * x, r.center.dy));
+      await t.pump(const Duration(milliseconds: 50));
+    }
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.text('Day 2'), findsOneWidget);
+    expect(find.text('Day 0'), findsNothing);
+    await g.up();
+    await t.pump(const Duration(milliseconds: 300));
+    expect(find.text('Day 2'), findsOneWidget); // stays after the finger lifts
+    expect(t.takeException(), isNull);
+  });
 
   testWidgets('smoke: sheets, dialog, menu, snackbar, pickers, form scaffold at text 2.0', (WidgetTester t) async {
     phone(t, height: 900);
