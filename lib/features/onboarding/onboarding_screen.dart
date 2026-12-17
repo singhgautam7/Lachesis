@@ -260,7 +260,7 @@ class _Start extends StatelessWidget {
     const rows = [
       (Icons.auto_awesome_rounded, 'Start from a preset', '12 ready-made trackers: body, haircut, water…', '/new'),
       (Icons.science_rounded, 'Load sample data', 'Explore a filled-in app. Remove it in one tap.', '/sample'),
-      (Icons.add_rounded, 'Start empty', 'Build your first tracker from scratch', null),
+      (Icons.add_rounded, 'Start empty', 'Go to Home and add trackers later', null),
     ];
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: LachesisSpace.screenMargin),
@@ -282,7 +282,7 @@ class _Start extends StatelessWidget {
                 top: Radius.circular(i == 0 ? 20 : 6),
                 bottom: Radius.circular(i == rows.length - 1 ? 20 : 6),
               ),
-              onTap: () => onPick(i == 2 ? '/new' : rows[i].$4),
+              onTap: () => onPick(rows[i].$4),
             ),
           ],
         ],

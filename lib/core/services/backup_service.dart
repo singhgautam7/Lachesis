@@ -110,7 +110,7 @@ class BackupService {
   final Revisions revisions;
   final String appVersion;
 
-  /// Re-arms reminders and widgets after a restore, and nowhere else.
+  /// Re-arms reminders and widgets after a restore or a clear, and nowhere else.
   final Future<void> Function() afterRestore;
   final Future<Directory> Function() _tempDir;
 
@@ -338,6 +338,24 @@ class BackupService {
   }
 
   Future<BackupCounts> restoreFile(File zip) async => restore(await prepare(zip));
+
+  /// Deletes every tracker, field, entry, photo and reminder, in one transaction, then the photo
+  /// files. Settings (name, theme, lock) stay. Reminders and widgets are re-armed empty.
+  Future<void> clearAll() async {
+    await isar.writeTxn(() async {
+      await isar.reminders.clear();
+      await isar.photos.clear();
+      await isar.entrys.clear();
+      await isar.fields.clear();
+      await isar.trackers.clear();
+    });
+    try {
+      final photos = Directory(p.join((await PhotoPaths.documents()).path, 'photos'));
+      if (photos.existsSync()) photos.deleteSync(recursive: true);
+    } catch (_) {}
+    revisions.bumpAll();
+    await afterRestore();
+  }
 }
 
 /// Writes `data.json` and returns `{counts, sha256}`. Runs on a helper isolate.

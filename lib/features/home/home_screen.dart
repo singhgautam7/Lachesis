@@ -149,7 +149,8 @@ class _HomeActions extends StatelessWidget {
               label: 'Log entry',
               fill: canLog ? c.primary : c.surfaceContainerHighest,
               ink: canLog ? c.onPrimary : c.onSurface.withValues(alpha: 0.38),
-              onTap: canLog ? () => showQuickLog(context) : null,
+              enabled: canLog,
+              onTap: canLog ? () => showQuickLog(context) : () => showLachesisSnackBar(context, 'Add a tracker first, then log to it.', icon: Icons.info_rounded, actionLabel: 'New tracker', onAction: () => context.push('/new')),
             ),
           ),
           Expanded(
@@ -168,20 +169,23 @@ class _HomeActions extends StatelessWidget {
 }
 
 class _ActionTile extends StatelessWidget {
-  const _ActionTile({required this.icon, required this.label, required this.fill, required this.ink, required this.onTap});
+  const _ActionTile({required this.icon, required this.label, required this.fill, required this.ink, required this.onTap, this.enabled = true});
 
   final IconData icon;
   final String label;
   final Color fill, ink;
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
+
+  /// False: greyed and no press shape, but a tap still says why.
+  final bool enabled;
 
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
-    enabled: onTap != null,
+    enabled: enabled,
     child: Pressable(
       kind: PressKind.button,
-      enabled: onTap != null,
+      enabled: enabled,
       restRadius: LachesisShape.extraLarge,
       pressedRadius: LachesisShape.medium,
       builder: (context, radius, _) => Material(
@@ -342,7 +346,7 @@ class _RecentSection extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SectionHeader(label: 'Recent'),
+        const SectionHeader(label: 'Recent logged entries'),
         LachesisGroup(children: [for (final e in list) _RecentRow(key: ValueKey(e.id), entry: e)]),
       ],
     );

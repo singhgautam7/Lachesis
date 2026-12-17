@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/services/service_providers.dart';
 import '../../core/services/settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/units/units.dart';
@@ -69,9 +70,24 @@ class SettingsScreen extends ConsumerWidget {
           '/settings/photos',
         ),
         row(Icons.science_outlined, 'Sample data', 'Load or remove example trackers', '/sample'),
+        LachesisRow(leading: const IconTile(Icons.delete_sweep_outlined), title: 'Clear all data', subtitle: 'Delete every tracker, entry and photo', chevron: true, onTap: () => _clearAll(context, ref)),
       ]),
     ]);
   }
+}
+
+Future<void> _clearAll(BuildContext context, WidgetRef ref) async {
+  final ok = await showConfirmDialog(
+    context,
+    title: 'Clear all data?',
+    message: 'Every tracker, entry, photo and reminder on this phone is deleted. This cannot be undone, so back up first if you may want them back. Your settings stay.',
+    confirmLabel: 'Clear all',
+  );
+  if (!ok || !context.mounted) return;
+  await ref.read(backupServiceProvider).clearAll();
+  if (!context.mounted) return;
+  context.go('/');
+  showLachesisSnackBar(context, 'All data cleared');
 }
 
 class _NameEditor extends StatefulWidget {

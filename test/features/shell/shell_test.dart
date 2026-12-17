@@ -18,6 +18,7 @@ import 'package:lachesis/features/lock/lock_host.dart';
 import 'package:lachesis/features/more/more_screen.dart';
 import 'package:lachesis/features/onboarding/onboarding_screen.dart';
 import 'package:lachesis/features/sample/sample_screen.dart';
+import 'package:lachesis/shared/widgets/widgets.dart';
 import 'package:lachesis/features/settings/photo_storage_screen.dart';
 import 'package:lachesis/core/services/sample_data_service.dart';
 import 'package:lachesis/features/settings/settings_pages.dart';
@@ -99,6 +100,11 @@ void main() {
         // No trackers yet: New tracker works, Log entry shows but is off.
         expect(find.text('New tracker'), findsOneWidget);
         expect(t.widget<Pressable>(find.ancestor(of: find.text('Log entry'), matching: find.byType(Pressable)).first).enabled, isFalse);
+        await t.tap(find.text('Log entry')); // greyed, but a tap says why
+        await t.pump(const Duration(milliseconds: 400));
+        expect(find.text('Add a tracker first, then log to it.'), findsOneWidget);
+        dismissLachesisSnackBar();
+        await t.pump(const Duration(milliseconds: 400));
         await t.runAsync(() async {
           await env.trackers.create(water);
           await env.trackers.create(logDraft());

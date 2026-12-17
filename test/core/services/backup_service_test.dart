@@ -7,6 +7,7 @@ import 'package:lachesis/core/database/migrations.dart';
 import 'package:lachesis/core/model/entry.dart';
 import 'package:lachesis/core/model/field.dart';
 import 'package:lachesis/core/model/photo.dart';
+import 'package:lachesis/core/model/reminder.dart';
 import 'package:lachesis/core/model/tracker.dart';
 import 'package:lachesis/core/services/backup_service.dart';
 import 'package:path/path.dart' as p;
@@ -53,6 +54,18 @@ void main() {
     expect(fields.where((f) => f.archivedAt != null), hasLength(1));
     expect(await env.isar.photos.count(), 1);
     expect(docsChildren(env), ['photos']);
+  });
+
+  test('clear all deletes every record and photo file, and a backup still restores after it', () async {
+    await svc.clearAll();
+    expect(await env.isar.trackers.count(), 0);
+    expect(await env.isar.fields.count(), 0);
+    expect(await env.isar.entrys.count(), 0);
+    expect(await env.isar.photos.count(), 0);
+    expect(await env.isar.reminders.count(), 0);
+    expect(Directory(p.join(env.docs.path, 'photos')).existsSync(), isFalse);
+    await svc.restoreFile(zip);
+    expect(await dumpAll(env), before);
   });
 
   test('a lost photo file is left out, so the backup still restores', () async {

@@ -47,6 +47,7 @@ Future<bool> showLachesisSnackBar(
   String? actionLabel,
   VoidCallback? onAction,
   bool isError = false,
+  IconData? icon,
   Duration? duration,
 }) {
   dismissLachesisSnackBar(replacing: true);
@@ -59,6 +60,7 @@ Future<bool> showLachesisSnackBar(
       text: text,
       actionLabel: actionLabel,
       isError: isError,
+      icon: icon,
       duration: d,
       onAction: () {
         onAction?.call();
@@ -85,6 +87,7 @@ class _Snack extends StatefulWidget {
     required this.text,
     required this.actionLabel,
     required this.isError,
+    this.icon,
     required this.duration,
     required this.onAction,
     required this.onClose,
@@ -94,6 +97,9 @@ class _Snack extends StatefulWidget {
   final String text;
   final String? actionLabel;
   final bool isError;
+
+  /// Replaces the check or error mark, e.g. an info mark for a hint.
+  final IconData? icon;
   final Duration duration;
   final VoidCallback onAction;
   final VoidCallback onClose;
@@ -263,7 +269,7 @@ class _SnackState extends State<_Snack> with TickerProviderStateMixin {
                       padding: const EdgeInsets.fromLTRB(LachesisSpace.lg, LachesisSpace.xs, LachesisSpace.xs, LachesisSpace.xs),
                       child: Row(
                         children: <Widget>[
-                          Icon(widget.isError ? Icons.error_rounded : Icons.check_circle_rounded, color: accent, size: 20),
+                          Icon(widget.icon ?? (widget.isError ? Icons.error_rounded : Icons.check_circle_rounded), color: accent, size: 20),
                           const SizedBox(width: LachesisSpace.md),
                           Expanded(
                             child: Padding(
