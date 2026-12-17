@@ -176,7 +176,7 @@ Future<int> make(WidgetTester t, TrackerDraft d, {Future<void> Function(Env, int
   final id = await t.runAsync(() async {
     final tr = await env.trackers.create(d);
     if (fill != null) await fill(env, tr.id);
-    return tr.id as int;
+    return tr.id;
   });
   return id!;
 }

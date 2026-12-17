@@ -12,6 +12,7 @@ import '../../core/utils/formatters.dart';
 import '../../core/utils/day.dart';
 import '../../core/utils/insets.dart';
 import '../../shared/widgets/widgets.dart';
+import '../help/guides.dart';
 import 'home_providers.dart';
 
 /// Reminders that fired today, from the native side.
@@ -56,7 +57,7 @@ class _ComingUpScreenState extends ConsumerState<ComingUpScreen> {
     final waiting = due.isLoading && !due.hasValue;
 
     return LachesisScaffold(
-      header: LachesisHeader(title: 'Coming up', onBack: () => context.pop()),
+      header: LachesisHeader(title: 'Coming up', actions: const [OverflowButton(help: comingUpGuide)], onBack: () => context.pop()),
       body: CustomScrollView(
         slivers: [
           LachesisScaffold.sliverGap(),

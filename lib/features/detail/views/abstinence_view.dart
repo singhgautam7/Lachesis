@@ -12,6 +12,7 @@ import '../../../core/theme/typography.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/widgets.dart';
 import '../detail_common.dart';
+import '../../../core/utils/entry_note.dart';
 
 const _goals = [7, 14, 30, 60, 100, 180, 365, 730, 1000, 1825, 3650];
 
@@ -28,6 +29,7 @@ class AbstinenceView extends ConsumerWidget {
     final today = ref.watch(todayProvider);
     final id = trackerId;
     final slips = d.entries.where((e) => !e.isNote).toList();
+    final counts = photoCountsOf(d.photos);
     final notes = d.entries.where((e) => e.isNote).toList().reversed.take(3).toList();
     final start = d.tracker.config.startDay ?? TrackerRepository.createdDay(d.tracker);
     final s = abstinence(startDay: start, slipDays: [for (final e in slips) e.day], today: today);
@@ -98,6 +100,7 @@ class AbstinenceView extends ConsumerWidget {
                   key: ValueKey(e.id),
                   title: formatDay(e.day),
                   subtitle: e.note == null || e.note!.isEmpty ? null : e.note,
+                  trailing: entryMarks(context, photos: counts[e.id] ?? 0, note: hasNote(d.fields, e)),
                   chevron: true,
                   onTap: () => context.push('/tracker/$id/entry/${e.id}'),
                 ),
@@ -107,7 +110,9 @@ class AbstinenceView extends ConsumerWidget {
             onAction: () => context.push('/tracker/$id/entries'),
           ),
         if (notes.isNotEmpty)
-          sec('Notes', LachesisGroup(children: [for (final e in notes) LachesisRow(key: ValueKey(e.id), title: e.note ?? '', subtitle: formatDay(e.day))])),
+          sec('Notes', LachesisGroup(children: [for (final e in notes) LachesisRow(
+                // One line of the note here; the entry page shows all of it.
+                key: ValueKey(e.id), title: e.note ?? '', subtitle: formatDay(e.day), chevron: true, onTap: () => context.push('/tracker/$id/entry/${e.id}'))])),
       ],
     );
   }

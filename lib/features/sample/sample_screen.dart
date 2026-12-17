@@ -10,6 +10,7 @@ import '../../core/theme/typography.dart';
 import '../../core/utils/insets.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/widgets.dart';
+import '../help/guides.dart';
 import '../settings/photo_storage_screen.dart';
 
 /// Sample data that is on the phone right now. Zero trackers means not loaded.
@@ -111,7 +112,7 @@ class _SampleScreenState extends ConsumerState<SampleScreen> {
     final inset = systemNavBarInset(context);
 
     return LachesisScaffold(
-      header: LachesisHeader(title: 'Sample data', onBack: () => context.pop()),
+      header: LachesisHeader(title: 'Sample data', actions: const [OverflowButton(help: sampleGuide)], onBack: () => context.pop()),
       body: Stack(
         children: [
           ListView(

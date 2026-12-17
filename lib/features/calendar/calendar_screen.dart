@@ -16,6 +16,7 @@ import '../../core/theme/colors.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/theme/typography.dart';
 import '../../core/utils/day.dart';
+import '../../core/utils/entry_note.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/insets.dart';
 import '../../shared/widgets/widgets.dart';
@@ -673,18 +674,18 @@ class _DaySheet extends ConsumerWidget {
   }
 }
 
+/// Up to two non-empty values, not the notes: a note icon says it is there.
 String _summary(Entry entry, List<dynamic> fields, dynamic sys) {
   final parts = <String>[];
   for (final v in entry.values) {
     if (v.isEmpty || parts.length > 1) continue;
     for (final f in fields) {
-      if (f.fieldNo == v.fieldNo) {
+      if (f.fieldNo == v.fieldNo && f.type != FieldType.longNote) {
         final t = formatFieldValue(f, v, sys);
         if (t.isNotEmpty) parts.add(t);
       }
     }
   }
-  if (parts.isEmpty && (entry.note ?? '').isNotEmpty) parts.add(entry.note!);
   return parts.join(' · ');
 }
 
@@ -699,6 +700,7 @@ class _EntryRow extends ConsumerWidget {
     final fields =
         ref.watch(fieldsProvider(tracker.id)).valueOrNull ?? const [];
     final text = _summary(entry, fields, ref.watch(unitSystemProvider));
+    final photos = ref.watch(photoCountsProvider.select((a) => a.valueOrNull?[entry.id] ?? 0));
     return LachesisRow(
       tile: (icon: tracker.icon, color: tracker.color),
       title: tracker.name,
@@ -706,6 +708,7 @@ class _EntryRow extends ConsumerWidget {
         formatTime(entry.timestamp),
         if (text.isNotEmpty) text,
       ].join(' · '),
+      trailing: entryMarks(context, photos: photos, note: hasNote(fields.cast(), entry)),
       chevron: true,
       onTap: () => context.push('/tracker/${tracker.id}/entry/${entry.id}'),
     );
@@ -864,6 +867,8 @@ class _TimelineItem extends ConsumerWidget {
     final text = isCounter
         ? ''
         : _summary(entry, fields, ref.watch(unitSystemProvider));
+    final photos = isCounter ? 0 : ref.watch(photoCountsProvider.select((a) => a.valueOrNull?[entry.id] ?? 0));
+    final marks = isCounter ? null : entryMarks(context, photos: photos, note: hasNote(fields.cast(), entry));
     return InkWell(
       onTap: () => context.push(
         isCounter
@@ -882,15 +887,20 @@ class _TimelineItem extends ConsumerWidget {
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
             ),
-            Text(
-              isCounter
-                  ? '${tracker.name} +${entry.amount ?? 1}'
-                  : tracker.name,
-              style: LachesisType.title.copyWith(color: s.onSurface),
-            ),
+            Row(children: [
+              Expanded(
+                child: Text(
+                  isCounter ? '${tracker.name} +${entry.amount ?? 1}' : tracker.name,
+                  style: LachesisType.title.copyWith(color: s.onSurface),
+                ),
+              ),
+              if (marks != null) ...[const SizedBox(width: LachesisSpace.sm), marks],
+            ]),
             if (text.isNotEmpty)
               Text(
                 text,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: LachesisType.bodySmall.copyWith(
                   color: s.onSurfaceVariant,
                 ),

@@ -41,7 +41,7 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
     // Locking asks too: on a phone without a screen lock there would be no way back in.
     if ((v == 'lock' || (v == 'delete' && t.isLocked)) &&
         !await holdLock(() => authenticate('${v == 'delete' ? 'Delete' : t.isLocked ? 'Unlock' : 'Lock'} ${t.name}'))) {
-      if (mounted && authFailureMessage != null) showLachesisSnackBar(context, authFailureMessage!, isError: true, aboveNav: true);
+      if (mounted && authFailureMessage != null) showLachesisSnackBar(context, authFailureMessage!, isError: true);
       return;
     }
     if (!mounted) return;
@@ -55,14 +55,14 @@ class _TrackersScreenState extends ConsumerState<TrackersScreen> {
         await repo.setLocked(t.id, !t.isLocked);
       case 'archive':
         await repo.setArchived(t.id, true);
-        if (mounted) showLachesisSnackBar(context, '${t.name} archived', actionLabel: 'Undo', aboveNav: true, onAction: () => repo.setArchived(t.id, false));
+        if (mounted) showLachesisSnackBar(context, '${t.name} archived', actionLabel: 'Undo', onAction: () => repo.setArchived(t.id, false));
       case 'delete':
         final d = await repo.delete(t.id);
         if (!mounted) {
           await repo.purge(d);
           return;
         }
-        final undone = await showLachesisSnackBar(context, '${t.name} deleted', actionLabel: 'Undo', aboveNav: true, onAction: () => repo.restore(d));
+        final undone = await showLachesisSnackBar(context, '${t.name} deleted', actionLabel: 'Undo', onAction: () => repo.restore(d));
         if (!undone) await repo.purge(d);
     }
   }

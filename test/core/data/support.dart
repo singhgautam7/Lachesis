@@ -4,9 +4,11 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isar_community/isar.dart';
 import 'package:lachesis/core/data/drafts.dart';
+import 'package:lachesis/core/data/entry_repository.dart';
 import 'package:lachesis/core/data/photo_repository.dart';
 import 'package:lachesis/core/data/providers.dart';
 import 'package:lachesis/core/data/queries.dart';
+import 'package:lachesis/core/data/tracker_repository.dart';
 import 'package:lachesis/core/database/isar_service.dart';
 import 'package:lachesis/core/model/config.dart';
 import 'package:lachesis/core/model/enums.dart';
@@ -46,8 +48,8 @@ class Env {
   }
 
   T read<T>(ProviderListenable<T> p) => container.read(p);
-  get trackers => container.read(trackerRepositoryProvider);
-  get entries => container.read(entryRepositoryProvider);
+  TrackerRepository get trackers => container.read(trackerRepositoryProvider);
+  EntryRepository get entries => container.read(entryRepositoryProvider);
 }
 
 const weightDraftFields = [

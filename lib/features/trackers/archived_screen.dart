@@ -7,6 +7,7 @@ import '../../core/utils/day.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/insets.dart';
 import '../../shared/widgets/widgets.dart';
+import '../help/guides.dart';
 
 /// Archived trackers, each with Restore.
 class ArchivedScreen extends ConsumerWidget {
@@ -19,7 +20,7 @@ class ArchivedScreen extends ConsumerWidget {
     return Scaffold(
       backgroundColor: c.surface,
       body: LachesisScaffold(
-        header: LachesisHeader(title: 'Archived', onBack: () => Navigator.of(context).maybePop()),
+        header: LachesisHeader(title: 'Archived', actions: const [OverflowButton(help: archivedGuide)], onBack: () => Navigator.of(context).maybePop()),
         body: list == null
             ? const LoadingView()
             : list.isEmpty

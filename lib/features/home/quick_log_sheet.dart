@@ -88,7 +88,7 @@ class _QuickRow extends ConsumerWidget {
           nav.pop();
           if (home.mounted) {
             showLachesisSnackBar(home, '${tracker.name} +${tracker.config.step}',
-                actionLabel: 'Undo', aboveNav: true, onAction: () => repo.undoLastTapToday(tracker.id));
+                actionLabel: 'Undo', onAction: () => repo.undoLastTapToday(tracker.id));
           }
         } else {
           nav.pop();

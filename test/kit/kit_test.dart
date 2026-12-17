@@ -253,7 +253,7 @@ void main() {
     });
   }
 
-  for (final HowToUse guide in <HowToUse>[...kindGuides.values, trackersGuide, newTrackerGuide, calendarGuide, insightsGuide, remindersGuide, widgetsGuide, backupGuide]) {
+  for (final HowToUse guide in <HowToUse>[...kindGuides.values, trackersGuide, newTrackerGuide, calendarGuide, insightsGuide, remindersGuide, widgetsGuide, backupGuide, entriesGuide, compareGuide, archivedGuide, shareGuide, comingUpGuide, sampleGuide, photoStorageGuide, searchGuide]) {
     testWidgets('overflow opens "${guide.title}" and it fits at text 2.0', (WidgetTester t) async {
       phone(t);
       await t.pumpWidget(host(Align(alignment: Alignment.topRight, child: OverflowButton(help: guide)), textScale: 2));
@@ -486,6 +486,14 @@ void main() {
     expect(t.takeException(), isNull);
     dismissLachesisSnackBar();
     await t.pumpAndSettle();
+    // Kuber's snackbar: at the top, a close button, and the future says it was not undone.
+    final undone = showLachesisSnackBar(ctx, 'Entry deleted', actionLabel: 'Undo', onAction: () {});
+    await t.pump(const Duration(milliseconds: 600));
+    expect(t.getTopLeft(find.text('Entry deleted')).dy, lessThan(200));
+    await t.tap(find.byIcon(Icons.close_rounded).last);
+    await t.pumpAndSettle();
+    expect(find.text('Entry deleted'), findsNothing);
+    expect(await undone, isFalse);
   });
 
   testWidgets('date picker returns the tapped day', (WidgetTester t) async {

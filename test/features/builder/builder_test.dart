@@ -203,7 +203,7 @@ void main() {
       await t.enterText(find.byType(TextField).first, '72.4');
       await t.tap(find.text('Save entry'));
       await _wait(t, 400);
-      final rows = (await t.runAsync(() => env.entries.all(id)))! as List<Entry>;
+      final rows = (await t.runAsync(() => env.entries.all(id)))!;
       expect(rows, hasLength(1));
       expect(rows.first.values.firstWhere((v) => v.num == 72.4).num, 72.4);
       await t.pump(const Duration(seconds: 8)); // the Undo snackbar
@@ -227,7 +227,7 @@ void main() {
       await _wait(t, 400);
       final after = (await t.runAsync(() => env.trackers.fields(tr.id, includeArchived: true)))! as List;
       expect(after.firstWhere((f) => f.label == 'Height').archivedAt, isNotNull);
-      final e = (await t.runAsync(() => env.entries.all(tr.id)))! as List<Entry>;
+      final e = (await t.runAsync(() => env.entries.all(tr.id)))!;
       expect(e.first.value(h.fieldNo)?.num, 176);
       _clean(t);
     });

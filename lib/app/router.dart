@@ -8,6 +8,8 @@ import '../features/calculated/formula_guide_screen.dart';
 import '../features/calendar/calendar_screen.dart';
 import '../features/detail/compare_screen.dart';
 import '../features/detail/entries_screen.dart';
+import '../features/detail/entry_filter.dart';
+import '../features/detail/entry_filter_screen.dart';
 import '../features/detail/entry_screen.dart';
 import '../features/detail/tracker_screen.dart';
 import '../features/entry/entry_form_screen.dart';
@@ -82,7 +84,9 @@ GoRouter createRouter({String? initial, GoRouterRedirect? redirect, Listenable? 
             page('new', (_) => const NewTrackerScreen()),
             page('tracker/:id', (s) => TrackerScreen(trackerId: _id(s)), [
               page('log', (s) => EntryFormScreen(trackerId: _id(s), day: _q(s, 'day'), entryId: _q(s, 'entry'))),
-              page('entries', (s) => EntriesScreen(trackerId: _id(s))),
+              page('entries', (s) => EntriesScreen(trackerId: _id(s), initial: s.extra is EntryFilter ? s.extra! as EntryFilter : EntryFilter.empty), [
+                page('filter', (s) => EntryFilterScreen(trackerId: _id(s), initial: s.extra is EntryFilter ? s.extra! as EntryFilter : EntryFilter.empty)),
+              ]),
               page('entry/:entryId', (s) => EntryScreen(trackerId: _id(s), entryId: _id(s, 'entryId'))),
               page('compare', (s) => CompareScreen(trackerId: _id(s), fieldNo: _q(s, 'field'), a: _q(s, 'a'), b: _q(s, 'b'))),
               page('edit', (s) => EditTrackerScreen(trackerId: _id(s))),

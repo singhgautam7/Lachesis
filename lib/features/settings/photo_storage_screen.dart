@@ -9,6 +9,7 @@ import '../../core/theme/colors.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/theme/typography.dart';
 import '../../shared/widgets/widgets.dart';
+import '../help/guides.dart';
 
 /// "14.2 MB", "380 KB".
 String formatBytes(int b) {
@@ -64,7 +65,7 @@ class PhotoStorageScreen extends ConsumerWidget {
     final st = ref.watch(photoStatsProvider).valueOrNull;
     final s = ref.watch(settingsProvider);
     return LachesisScaffold(
-      header: LachesisHeader(title: 'Photo storage', onBack: () => context.pop()),
+      header: LachesisHeader(title: 'Photo storage', actions: const [OverflowButton(help: photoStorageGuide)], onBack: () => context.pop()),
       body: ListView(
         padding: EdgeInsets.fromLTRB(LachesisSpace.screenMargin, 0, LachesisSpace.screenMargin, LachesisSpace.xl + MediaQuery.viewPaddingOf(context).bottom),
         children: [

@@ -9,7 +9,6 @@ import 'detail_common.dart';
 void openPhotos(BuildContext context, List<Photo> photos, Photo at) {
   Navigator.of(context).push(PageRouteBuilder<void>(
     opaque: false,
-    barrierColor: Colors.transparent,
     transitionDuration: const Duration(milliseconds: 240),
     pageBuilder: (_, a, _) => FadeTransition(opacity: a, child: _Viewer(photos: photos, start: photos.indexOf(at).clamp(0, photos.length - 1))),
   ));

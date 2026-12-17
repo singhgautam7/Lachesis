@@ -54,7 +54,7 @@ void main() {
     await showPage(t, env, TrackerScreen(trackerId: id));
     expect(cut(find.text('Usually every 28 days')), isFalse);
     expect(cut(find.text('Due in 27 days')), isFalse);
-    final eid = (await t.runAsync(() => env.entries.latest(id)))!.id as int;
+    final eid = (await t.runAsync(() => env.entries.latest(id)))!.id;
     await showPage(t, env, EntryFormScreen(trackerId: id, entryId: eid));
     expect(cut(find.text('10:58 pm')), isFalse);
     expect(cut(find.text('Yesterday')), isFalse);
@@ -69,7 +69,7 @@ void main() {
         await showPage(t, env, EntriesScreen(trackerId: id), scale: scale);
         clean(t);
         expect(find.textContaining('72'), findsWidgets);
-        final eid = (await t.runAsync(() => env.entries.latest(id)))!.id as int;
+        final eid = (await t.runAsync(() => env.entries.latest(id)))!.id;
         await showPage(t, env, EntryScreen(trackerId: id, entryId: eid), scale: scale, dark: true);
         expect(find.text('Weight'), findsOneWidget);
         clean(t);

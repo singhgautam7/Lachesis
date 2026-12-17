@@ -8,6 +8,7 @@ import '../../../core/theme/colors.dart';
 import '../../../core/theme/tokens.dart';
 import '../../../core/theme/typography.dart';
 import '../../../core/utils/day.dart';
+import '../../../core/utils/entry_note.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/widgets.dart';
 import '../detail_common.dart';
@@ -34,6 +35,7 @@ class MomentView extends ConsumerWidget {
     final last = distinct.isEmpty ? null : distinct.last;
     final ps = d.tracker.config.predict ? predictNext(days) : null;
     final newest = d.entries.reversed.take(3).toList();
+    final counts = photoCountsOf(d.photos);
     final lastEntry = d.entries.isEmpty ? null : d.entries.last;
     String? due;
     var pct = 0.0;
@@ -87,6 +89,7 @@ class MomentView extends ConsumerWidget {
                     if (i + 1 < d.entries.length) _gapText(daysBetweenDays(d.entries[d.entries.length - 2 - i].day, e.day)),
                     if (e.note != null && e.note!.isNotEmpty) '“${e.note}”',
                   ].join(' · '),
+                  trailing: entryMarks(context, photos: counts[e.id] ?? 0, note: hasNote(d.fields, e)),
                   chevron: true,
                   onTap: () => context.push('/tracker/$id/entry/${e.id}'),
                 ),

@@ -96,6 +96,9 @@ void main() {
           expect(t.takeException(), isNull);
         }
         await show(const HomeScreen()); // empty
+        // No trackers yet: New tracker works, Log entry shows but is off.
+        expect(find.text('New tracker'), findsOneWidget);
+        expect(t.widget<Pressable>(find.ancestor(of: find.text('Log entry'), matching: find.byType(Pressable)).first).enabled, isFalse);
         await t.runAsync(() async {
           await env.trackers.create(water);
           await env.trackers.create(logDraft());

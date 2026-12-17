@@ -335,3 +335,12 @@ class Pair extends StatelessWidget {
     );
   }
 }
+
+/// entryId -> photo count.
+Map<int, int> photoCountsOf(List<Photo> photos) {
+  final m = <int, int>{};
+  for (final p in photos) {
+    m[p.entryId] = (m[p.entryId] ?? 0) + 1;
+  }
+  return m;
+}

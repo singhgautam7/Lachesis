@@ -16,7 +16,7 @@ void main() {
 
   test('every tracker type has a guide, without long dashes', () {
     expect(kindGuides.keys.toSet(), TrackerKind.values.toSet());
-    for (final g in [...kindGuides.values, trackersGuide, newTrackerGuide, calendarGuide, insightsGuide, remindersGuide, widgetsGuide, backupGuide]) {
+    for (final g in [...kindGuides.values, trackersGuide, newTrackerGuide, calendarGuide, insightsGuide, remindersGuide, widgetsGuide, backupGuide, entriesGuide, compareGuide, archivedGuide, shareGuide, comingUpGuide, sampleGuide, photoStorageGuide, searchGuide]) {
       final text = [g.title, g.intro, for (final s in g.steps) ...[s.$2, s.$3]].join(' ');
       expect(text.contains(RegExp('[–—]')), isFalse, reason: g.title);
     }

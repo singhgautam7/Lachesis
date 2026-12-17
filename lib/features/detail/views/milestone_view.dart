@@ -12,7 +12,9 @@ import '../../../core/theme/typography.dart';
 import '../../../core/utils/day.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/widgets.dart';
+import '../../../core/utils/entry_note.dart';
 import '../detail_common.dart';
+import '../entry_filter.dart';
 
 /// The count since the start, the next anniversaries, the thread of moments (design 16).
 class MilestoneView extends ConsumerStatefulWidget {
@@ -26,6 +28,11 @@ class MilestoneView extends ConsumerStatefulWidget {
 class _MilestoneViewState extends ConsumerState<MilestoneView> {
   AnniversaryItem? _big; // the big day, shown once
   bool _checked = false;
+
+  Future<void> _filter(int id) async {
+    final f = await context.push<EntryFilter>('/tracker/$id/entries/filter');
+    if (f != null && !f.isEmpty && mounted) context.push('/tracker/$id/entries', extra: f);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +52,10 @@ class _MilestoneViewState extends ConsumerState<MilestoneView> {
         _big = hit;
         WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(trackerRepositoryProvider).setAnniversarySeen(id));
       }
+    }
+    final photoCount = <int, int>{};
+    for (final p in d.photos) {
+      photoCount[p.entryId] = (photoCount[p.entryId] ?? 0) + 1;
     }
     final next = start == null ? const <AnniversaryItem>[] : nextAnniversaries(start, cfg.anniversaries, today, count: 3);
     return DetailPage(
@@ -97,34 +108,42 @@ class _MilestoneViewState extends ConsumerState<MilestoneView> {
               ],
             ])),
           ),
-        sec(
-          'Our thread',
-          items.isEmpty
-              ? Text('Moments you add appear here.', style: LachesisType.bodySmall.copyWith(color: c.onSurfaceVariant))
-              : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  for (final (i, e) in items.indexed)
-                    ThreadTimelineItem(
-                      key: ValueKey(e.id),
-                      first: i == 0,
-                      last: i == items.length - 1,
-                      current: i == 0,
-                      child: InkWell(
-                        borderRadius: LachesisShape.mediumR,
-                        onTap: () => context.push('/tracker/$id/entry/${e.id}'),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(vertical: LachesisSpace.sm),
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(formatDay(e.day), style: LachesisType.small.copyWith(color: c.onSurfaceVariant, fontFeatures: tabular)),
-                            Text(titleOf(d.fields, e).isEmpty ? 'Moment' : titleOf(d.fields, e), style: LachesisType.title.copyWith(color: c.onSurface)),
-                            if (e.note != null && e.note!.isNotEmpty && e.note != titleOf(d.fields, e)) Text(e.note!, style: LachesisType.bodySmall.copyWith(color: c.onSurfaceVariant)),
-                          ]),
-                        ),
-                      ),
+        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          SectionHeader(
+            label: 'Our thread',
+            actionLabel: d.entries.isEmpty ? null : 'See all',
+            onAction: () => context.push('/tracker/$id/entries'),
+            trailing: d.entries.length < 2 ? null : AppIconButton(icon: Icons.tune_rounded, semanticLabel: 'Filter', size: 32, glyphSize: 18, kind: AppIconButtonKind.plain, onPressed: () => _filter(id)),
+          ),
+          const SizedBox(height: LachesisSpace.sectionHeaderGap),
+          if (items.isEmpty)
+            Text('Moments you add appear here.', style: LachesisType.bodySmall.copyWith(color: c.onSurfaceVariant))
+          else
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              for (final (i, e) in items.indexed)
+                ThreadTimelineItem(
+                  key: ValueKey(e.id),
+                  first: i == 0,
+                  last: i == items.length - 1,
+                  current: i == 0,
+                  child: InkWell(
+                    borderRadius: LachesisShape.mediumR,
+                    onTap: () => context.push('/tracker/$id/entry/${e.id}'),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: LachesisSpace.sm),
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(formatDay(e.day), style: LachesisType.small.copyWith(color: c.onSurfaceVariant, fontFeatures: tabular)),
+                        Row(children: [
+                          Flexible(child: Text(titleOf(d.fields, e).isEmpty ? 'Moment' : titleOf(d.fields, e), style: LachesisType.title.copyWith(color: c.onSurface))),
+                          if (entryMarks(context, photos: photoCount[e.id] ?? 0, note: hasNote(d.fields, e)) case final marks?) ...[const SizedBox(width: LachesisSpace.sm), marks],
+                        ]),
+                        if (e.note != null && e.note!.isNotEmpty && e.note != titleOf(d.fields, e)) Text(e.note!, maxLines: 2, overflow: TextOverflow.ellipsis, style: LachesisType.bodySmall.copyWith(color: c.onSurfaceVariant)),
+                      ]),
                     ),
-                ]),
-          action: d.entries.length > items.length ? 'See all' : null,
-          onAction: () => context.push('/tracker/$id/entries'),
-        ),
+                  ),
+                ),
+            ]),
+        ]),
       ],
     );
   }

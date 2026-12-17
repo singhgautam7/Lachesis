@@ -17,6 +17,7 @@ import '../../core/utils/day.dart';
 import '../../shared/widgets/widgets.dart';
 import '../detail/detail_common.dart' show tabular;
 import '../detail/locked_view.dart';
+import '../help/guides.dart';
 import '../lock/lock_host.dart';
 
 const _styles = [(0, 'Soft'), (1, 'Ink'), (2, 'Brass'), (3, 'Paper')];
@@ -98,7 +99,7 @@ class _ShareCardScreenState extends ConsumerState<ShareCardScreen> {
     return Scaffold(
       backgroundColor: c.surface,
       body: LachesisScaffold(
-        header: LachesisHeader(title: locked != null ? '' : 'Share', backIcon: Icons.close_rounded, backLabel: 'Close', onBack: () => Navigator.of(context).maybePop()),
+        header: LachesisHeader(title: locked != null ? '' : 'Share', backIcon: Icons.close_rounded, backLabel: 'Close', actions: locked != null ? const [] : const [OverflowButton(help: shareGuide)], onBack: () => Navigator.of(context).maybePop()),
         body: locked ??
             Stack(children: [
               ListView(

@@ -157,7 +157,6 @@ class TrackerCard extends ConsumerWidget {
       context,
       '${tracker.name} +$step',
       actionLabel: 'Undo',
-      aboveNav: true,
       onAction: () => repo.undoLastTapToday(tracker.id),
     );
   }

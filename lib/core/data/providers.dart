@@ -155,6 +155,13 @@ final photosForEntryProvider = StreamProvider.family<List<Photo>, int>((ref, ent
   return _live(repo.watchEntry(entryId), () => repo.forEntry(entryId));
 });
 
+/// entryId -> photo count over every readable tracker, for list rows (calendar, search).
+final photoCountsProvider = StreamProvider<Map<int, int>>((ref) {
+  ref.watch(lockGateProvider);
+  final repo = ref.read(photoRepositoryProvider);
+  return _live(ref.read(isarProvider).photos.watchLazy(fireImmediately: true), repo.countsByEntry);
+});
+
 final photosForTrackerProvider = StreamProvider.family<List<Photo>, int>((ref, id) {
   ref.watch(trackerUnlockedProvider(id));
   final repo = ref.read(photoRepositoryProvider);

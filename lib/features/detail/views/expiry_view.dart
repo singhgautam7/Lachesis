@@ -10,6 +10,7 @@ import '../../../core/utils/formatters.dart';
 import '../../../core/data/queries.dart';
 import '../../../shared/widgets/widgets.dart';
 import '../detail_common.dart';
+import '../../../core/utils/entry_note.dart';
 
 /// Items sorted by date: expired, soon, later (design 21).
 class ExpiryView extends ConsumerWidget {
@@ -28,6 +29,8 @@ class ExpiryView extends ConsumerWidget {
     final id = trackerId;
     final dateField = d.role(FieldRole.expiry) ?? d.ofType(FieldType.dateTime);
     final soon = d.tracker.config.soonDays;
+    final counts = photoCountsOf(d.photos);
+    final byId = {for (final e in d.entries) e.id: e};
     final rows = <(int?, int, String)>[]; // day, entry id, title
     for (final e in d.entries) {
       final day = dateField == null ? null : epochToDay(e.value(dateField.fieldNo)?.num);
@@ -49,7 +52,7 @@ class ExpiryView extends ConsumerWidget {
                   : r.$1! < today
                       ? 'Expired ${formatDay(r.$1!)} · ${formatDaysSpan(daysBetweenDays(today, r.$1!))}'
                       : '${formatDay(r.$1!)} · ${formatDaysSpan(daysBetweenDays(today, r.$1!))}',
-              trailing: badge(r),
+              trailing: _withMarks(badge(r), entryMarks(context, photos: counts[r.$2] ?? 0, note: hasNote(d.fields, byId[r.$2]!))),
               chevron: true,
               onTap: () => context.push('/tracker/$id/entry/${r.$2}'),
             ),
@@ -65,3 +68,5 @@ class ExpiryView extends ConsumerWidget {
     );
   }
 }
+
+Widget? _withMarks(Widget? badge, Widget? marks) => badge == null || marks == null ? badge ?? marks : Row(mainAxisSize: MainAxisSize.min, spacing: 8, children: [marks, badge]);

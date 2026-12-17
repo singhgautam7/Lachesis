@@ -13,6 +13,7 @@ import '../../core/theme/colors.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/theme/typography.dart';
 import '../../core/utils/day.dart';
+import '../../core/utils/entry_note.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/insets.dart';
 import '../../shared/widgets/widgets.dart';
@@ -84,6 +85,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 SizedBox(height: LachesisSpace.sectionGap),
                 _CardSkeletons(),
               ] else if (none) ...[
+                enter(const _HomeActions(canLog: false)),
+                const SizedBox(height: LachesisSpace.sectionGap),
                 enter(const _EmptyHome()),
               ] else ...[
                 enter(const _HomeActions()),
@@ -127,7 +130,10 @@ class _Greeting extends ConsumerWidget {
 
 /// The two things done most, as big as they matter.
 class _HomeActions extends StatelessWidget {
-  const _HomeActions();
+  const _HomeActions({this.canLog = true});
+
+  /// False with no trackers yet: Log entry shows, greyed, with nothing to log into.
+  final bool canLog;
 
   @override
   Widget build(BuildContext context) {
@@ -138,7 +144,13 @@ class _HomeActions extends StatelessWidget {
         spacing: LachesisSpace.cardGap,
         children: [
           Expanded(
-            child: _ActionTile(icon: Icons.edit_note_rounded, label: 'Log entry', fill: c.primary, ink: c.onPrimary, onTap: () => showQuickLog(context)),
+            child: _ActionTile(
+              icon: Icons.edit_note_rounded,
+              label: 'Log entry',
+              fill: canLog ? c.primary : c.surfaceContainerHighest,
+              ink: canLog ? c.onPrimary : c.onSurface.withValues(alpha: 0.38),
+              onTap: canLog ? () => showQuickLog(context) : null,
+            ),
           ),
           Expanded(
             child: _ActionTile(
@@ -161,13 +173,15 @@ class _ActionTile extends StatelessWidget {
   final IconData icon;
   final String label;
   final Color fill, ink;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Semantics(
     button: true,
+    enabled: onTap != null,
     child: Pressable(
       kind: PressKind.button,
+      enabled: onTap != null,
       restRadius: LachesisShape.extraLarge,
       pressedRadius: LachesisShape.medium,
       builder: (context, radius, _) => Material(
@@ -355,11 +369,13 @@ class _RecentRow extends ConsumerWidget {
         if (f != null) parts.add('${f.label} ${formatFieldValue(f, v, sys)}');
       }
     }
+    final photos = ref.watch(photoCountsProvider.select((a) => a.valueOrNull?[entry.id] ?? 0));
     final when = '${relativeDay(entry.day, today)}, ${formatTime(entry.timestamp)}';
     return LachesisRow(
       tile: (icon: t.icon, color: t.color),
       title: t.name,
       subtitle: parts.isEmpty ? when : '${parts.join(' · ')} · $when',
+      trailing: ref.watch(trackerUnlockedProvider(t.id)) ? entryMarks(context, photos: photos, note: fields != null && hasNote(fields, entry)) : null,
       onTap: () => context.push('/tracker/${t.id}/entry/${entry.id}'),
     );
   }

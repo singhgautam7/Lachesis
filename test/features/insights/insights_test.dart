@@ -123,7 +123,7 @@ void main() {
       }
       await env.entries.addAmount(water.id);
       await env.trackers.setLocked(secret.id, true);
-      return body.id as int;
+      return body.id;
     }))!;
   }
 
@@ -173,6 +173,7 @@ void main() {
         trackerId: id,
         timestamp: DateTime(now.year, now.month, d, 8),
         values: [EntryValue(fieldNo: 1, num: 70)],
+        note: 'after a long walk',
       );
     });
     await _show(t, env, const CalendarScreen());
@@ -181,6 +182,7 @@ void main() {
     expect(find.text('1 entry'), findsOneWidget);
     expect(find.text('Log for this day'), findsOneWidget);
     expect(find.text('Body'), findsWidgets);
+    expect(find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'Has a note'), findsOneWidget);
     _clean(t);
   });
 

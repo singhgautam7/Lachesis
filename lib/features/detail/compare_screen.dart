@@ -10,6 +10,7 @@ import '../../core/theme/typography.dart';
 import '../../core/utils/day.dart';
 import '../../core/utils/formatters.dart';
 import '../../shared/widgets/widgets.dart';
+import '../help/guides.dart';
 import 'detail_common.dart';
 import 'locked_view.dart';
 
@@ -129,7 +130,7 @@ class _CompareScreenState extends ConsumerState<CompareScreen> {
     }
     return Scaffold(
       backgroundColor: c.surface,
-      body: LachesisScaffold(header: LachesisHeader(title: locked != null ? '' : 'Compare', onBack: () => Navigator.of(context).maybePop()), body: locked ?? body),
+      body: LachesisScaffold(header: LachesisHeader(title: locked != null ? '' : 'Compare', actions: locked != null ? const [] : const [OverflowButton(help: compareGuide)], onBack: () => Navigator.of(context).maybePop()), body: locked ?? body),
     );
   }
 }

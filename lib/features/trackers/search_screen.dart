@@ -11,6 +11,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/formatters.dart';
 import '../../core/utils/insets.dart';
 import '../../shared/widgets/widgets.dart';
+import '../help/guides.dart';
 
 /// Search over tracker names and entry notes. The query is debounced.
 class SearchScreen extends ConsumerStatefulWidget {
@@ -46,11 +47,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final q = _q.toLowerCase();
     final hits = q.isEmpty ? const <Tracker>[] : [for (final t in trackers) if (t.name.toLowerCase().contains(q)) t];
     final notes = q.isEmpty ? const <Entry>[] : ref.watch(searchNotesProvider(_q)).valueOrNull ?? const <Entry>[];
+    final counts = ref.watch(photoCountsProvider).valueOrNull ?? const <int, int>{};
     final byId = {for (final t in trackers) t.id: t};
     return Scaffold(
       backgroundColor: c.surface,
       body: LachesisScaffold(
-        header: LachesisHeader(title: 'Search', onBack: () => Navigator.of(context).maybePop()),
+        header: LachesisHeader(title: 'Search', onBack: () => Navigator.of(context).maybePop(), actions: const [OverflowButton(help: searchGuide)]),
         body: CustomScrollView(
           slivers: [
             LachesisScaffold.sliverGap(),
@@ -89,6 +91,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                             tile: byId[e.trackerId] == null ? null : (icon: byId[e.trackerId]!.icon, color: byId[e.trackerId]!.color),
                             title: byId[e.trackerId]?.name ?? 'Entry',
                             subtitle: '${formatDay(e.day, year: false)} · ${e.note ?? ''}',
+                            trailing: entryMarks(context, photos: counts[e.id] ?? 0, note: (e.note ?? '').isNotEmpty),
                             onTap: () => context.push('/tracker/${e.trackerId}/entry/${e.id}'),
                           ),
                       ]),

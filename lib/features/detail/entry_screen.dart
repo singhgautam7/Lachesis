@@ -52,9 +52,15 @@ class EntryScreen extends ConsumerWidget {
     }
 
     final rows = <(String, String, bool)>[];
+    final texts = <(String, String)>[]; // text fields read as a section: label as its title, the text below
     if (e != null) {
       for (final f in fields) {
         if (f.type == FieldType.photo) continue;
+        if (f.type == FieldType.text || f.type == FieldType.longNote) {
+          final t = e.value(f.fieldNo)?.text?.trim() ?? '';
+          if (t.isNotEmpty) texts.add((f.label, t));
+          continue;
+        }
         final EntryValue? v;
         if (f.type == FieldType.calculated) {
           final x = calc?.at(f.fieldNo, e.id);
@@ -62,7 +68,13 @@ class EntryScreen extends ConsumerWidget {
         } else {
           v = e.value(f.fieldNo);
         }
-        rows.add((f.label, formatFieldValue(f, v, sys), f.type == FieldType.calculated));
+        final shown = formatFieldValue(f, v, sys);
+        // A long list (multi select, checklist) reads better as a section than squeezed into the row's right side.
+        if (shown.length > 24 && (f.type == FieldType.multiSelect || f.type == FieldType.checklist)) {
+          texts.add((f.label, shown));
+        } else {
+          rows.add((f.label, shown, f.type == FieldType.calculated));
+        }
       }
       if (e.amount != null) rows.add(('Amount', '${e.amount}', false));
     }
@@ -117,9 +129,9 @@ class EntryScreen extends ConsumerWidget {
                               ),
                             ),
                         ]),
-                      if (e.note != null && e.note!.isNotEmpty) ...[
-                        const SizedBox(height: LachesisSpace.lg),
-                        LachesisCard(child: Text(e.note!, style: LachesisType.body.copyWith(color: c.onSurface))),
+                      for (final (i, (label, text)) in [...texts, if (e.note != null && e.note!.isNotEmpty) ('Note', e.note!)].indexed) ...[
+                        if (i > 0 || rows.isNotEmpty) const SizedBox(height: LachesisSpace.sectionGap),
+                        sec(label, LachesisCard(child: Text(text, style: LachesisType.body.copyWith(color: c.onSurface)))),
                       ],
                     ],
                   )),

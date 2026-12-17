@@ -56,7 +56,10 @@ class CountdownView extends ConsumerWidget {
     return DetailPage(
       children: [
         if (target == null)
-          const SizedBox(height: 280, child: EmptyState(title: 'No date set', message: 'Edit the tracker to pick the day.'))
+          SizedBox(
+            height: 280,
+            child: EmptyState(title: 'No date set', message: 'Pick the day to count down to.', actionLabel: 'Pick the day', onAction: () => context.push('/tracker/$id/edit')),
+          )
         else ...[
           BigNumber(
             value: '${left.abs()}',

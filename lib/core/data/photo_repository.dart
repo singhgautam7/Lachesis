@@ -83,6 +83,16 @@ class PhotoRepository {
     });
   }
 
+  /// entryId -> photo count, one query, locked trackers left out. For rows that only show a count.
+  Future<Map<int, int>> countsByEntry() async {
+    final list = await isar.photos.where().findAll();
+    final m = <int, int>{};
+    for (final ph in list) {
+      if (gate.canRead(ph.trackerId)) m.update(ph.entryId, (n) => n + 1, ifAbsent: () => 1);
+    }
+    return m;
+  }
+
   Stream<void> watchEntry(int entryId) =>
       isar.photos.filter().entryIdEqualTo(entryId).watchLazy(fireImmediately: true);
 

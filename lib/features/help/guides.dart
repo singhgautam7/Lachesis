@@ -21,6 +21,7 @@ const kindGuides = <TrackerKind, HowToUse>{
     (Icons.flag_rounded, 'Set the start date', 'The big number counts every day since then. Change the date in Edit tracker.'),
     (Icons.celebration_rounded, 'Watch for anniversaries', 'Years and round day counts appear under Coming up. Choose which ones in Edit tracker.'),
     (Icons.auto_stories_rounded, 'Add moments', 'Each moment gets its own date, note and photos, and joins the thread.'),
+    (Icons.tune_rounded, 'Filter the thread', 'Tap the filter beside Our thread to find moments by words, dates, photos or notes.'),
     (Icons.ios_share_rounded, 'Share a card', 'Make a picture of the count in one of four styles.'),
   ]),
   TrackerKind.counter: HowToUse('How a counter works', 'One tap each time. It starts from zero every midnight.', [
@@ -100,4 +101,48 @@ const backupGuide = HowToUse('How backup works', 'Lachesis has no cloud, so your
   (Icons.save_alt_rounded, 'Back up', 'Saves everything, with photos, in one zip file. Put it somewhere safe, away from this phone.'),
   (Icons.settings_backup_restore_rounded, 'Restore', 'Pick the zip. You see what is inside first. It replaces everything on this phone.'),
   (Icons.table_chart_outlined, 'Export CSV', 'One tracker as a table you can open in a spreadsheet. A CSV cannot be restored.'),
+]);
+
+const entriesGuide = HowToUse('How entries work', 'Every entry of this tracker, newest first.', [
+  (Icons.tune_rounded, 'Filter', 'Narrow the list by words, dates, photos, notes and tags. The badge counts the filters on.'),
+  (Icons.delete_outline_rounded, 'Delete', 'Swipe an entry to the left, or press and hold it.'),
+  (Icons.photo_library_outlined, 'List and Photos', 'When an entry has photos, switch between the list and a grid of the pictures.'),
+]);
+
+const compareGuide = HowToUse('How compare works', 'Two photos of the same field, side by side.', [
+  (Icons.photo_outlined, 'Pick two', 'Tap Before and After to choose a photo from each day.'),
+  (Icons.date_range_rounded, 'See the gap', 'The days between the two photos show underneath.'),
+]);
+
+const archivedGuide = HowToUse('How archived trackers work', 'Put a tracker away without losing it.', [
+  (Icons.inventory_2_outlined, 'Kept safe', 'Entries and photos stay. The tracker leaves Home, Calendar and Insights.'),
+  (Icons.unarchive_rounded, 'Restore', 'Tap Restore and it comes back as it was.'),
+]);
+
+const shareGuide = HowToUse('How sharing works', 'Turn a tracker into a picture.', [
+  (Icons.palette_outlined, 'Design and colour', 'Pick one of the designs and a colour. The card updates as you choose.'),
+  (Icons.visibility_outlined, 'Show', 'Switch values, dates, the tracker name and the app name on or off.'),
+  (Icons.ios_share_rounded, 'Save or share', 'Save the image to your phone, or send it to another app.'),
+]);
+
+const comingUpGuide = HowToUse('How coming up works', 'What is due next, across every tracker.', [
+  (Icons.event_rounded, 'Due soon', 'Predictions, expiries and countdowns, nearest first.'),
+  (Icons.notifications_rounded, 'Reminders today', 'The reminders you added that are still to come today.'),
+]);
+
+const sampleGuide = HowToUse('How sample data works', 'A few made-up trackers so you can try the app.', [
+  (Icons.science_outlined, 'Load', 'Adds example trackers with entries. They are marked as samples.'),
+  (Icons.delete_sweep_outlined, 'Remove', 'Deletes only the samples. Your own trackers stay.'),
+  (Icons.notifications_off_outlined, 'No reminders', 'Samples never schedule a reminder.'),
+]);
+
+const searchGuide = HowToUse('How search works', 'Find a tracker or an old note.', [
+  (Icons.search_rounded, 'Trackers', 'Type part of a name to find a tracker.'),
+  (Icons.notes_rounded, 'Notes', 'Words from entry notes find the entries, in every tracker that is not locked.'),
+  (Icons.add_rounded, 'Make it', 'No tracker with that name? Create it from the search.'),
+]);
+
+const photoStorageGuide = HowToUse('How photo storage works', 'See what your photos take up.', [
+  (Icons.photo_size_select_large_rounded, 'Keep originals', 'On keeps photos as taken. Off compresses new ones to about 400 KB.'),
+  (Icons.format_list_numbered_rounded, 'By tracker', 'Shows how many photos each tracker holds.'),
 ]);

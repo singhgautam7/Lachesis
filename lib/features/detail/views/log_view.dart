@@ -15,6 +15,7 @@ import '../../../core/theme/tokens.dart';
 import '../../../core/theme/typography.dart';
 import '../../../core/units/units.dart';
 import '../../../core/utils/day.dart';
+import '../../../core/utils/entry_note.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../shared/widgets/widgets.dart';
 import '../detail_common.dart';
@@ -117,6 +118,7 @@ class _LogViewState extends ConsumerState<LogView> {
     final f = fno == null ? null : d.field(fno);
     final chart = f == null ? null : ref.watch(logChartProvider((id, f.fieldNo, _range)));
     final newest = d.entries.reversed.take(3).toList();
+    final counts = photoCountsOf(d.photos);
     final photoField = d.ofType(FieldType.photo);
     final withPhotos = d.photos;
     final pair = [for (final p in withPhotos) if (p.fieldNo == photoField?.fieldNo) p];
@@ -199,7 +201,7 @@ class _LogViewState extends ConsumerState<LogView> {
             'Entries',
             LachesisGroup(children: [
               for (final e in newest)
-                LachesisRow(key: ValueKey(e.id), title: entryTitle(e, today), subtitle: entryLine(d.fields, e, d.calc, sys), chevron: true, onTap: () => openEntry(e.id)),
+                LachesisRow(key: ValueKey(e.id), title: entryTitle(e, today), subtitle: entryLine(d.fields, e, d.calc, sys), trailing: entryMarks(context, photos: counts[e.id] ?? 0, note: hasNote(d.fields, e)), chevron: true, onTap: () => openEntry(e.id)),
             ]),
             action: 'See all',
             onAction: () => context.push('/tracker/$id/entries'),
